@@ -1,9 +1,0 @@
-.venv/
-__pycache__/
-*.py[cod]
-.pytest_cache/
-notebooks/.ipynb_checkpoints/
-notebooks/outputs/
-data/auth.json
-data/.secret_keydata/
-data/users.csv
