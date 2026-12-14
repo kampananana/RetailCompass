@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Overview · RetailCompass{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="crumb">Workspace / Overview</p>
+    <h1>Good {{ greeting }}, {{ user.user_first }}</h1>
+    <p class="sub">Here’s what’s happening across your store today.</p>
+  </div>
+  <div class="head-actions"><span class="pill pill-neutral">Sales through {{ d.data_through.strftime('%d %b %Y') }}</span></div>
+</header>
+
+
+<section class="kpis kpis-4">
+  <article class="card kpi"><p class="kpi-label">Inventory value</p><p class="kpi-value">${{ "{:,.0f}".format(d.inventory_value) }}</p><p class="kpi-note">Based on recorded quantities and unit prices</p></article>
+  <article class="card kpi"><p class="kpi-label">Active products</p><p class="kpi-value">{{ "{:,}".format(d.n_products) }}</p><p class="kpi-note">Products in sales and inventory records</p></article>
+  <article class="card kpi"><p class="kpi-label">{{ d.month_name }} sales</p><p class="kpi-value">${{ "{:,.0f}".format(d.month_revenue) }}</p><p class="kpi-note"><span class="{{ 'metric-up' if d.revenue_change >= 0 else 'metric-down' }}">{{ "%+.1f"|format(d.revenue_change) }}%</span> vs. previous month</p></article>
+  <article class="card kpi"><p class="kpi-label">Items requiring attention</p><p class="kpi-value">{{ d.n_attention }}</p><p class="kpi-note">Out of stock, low stock, or reorder soon</p></article>
+</section>
+
+<section class="grid-main dashboard-main">
+  <article class="card panel">
+    <div class="panel-head"><div><p class="eyebrow">Performance</p><h2>Sales overview</h2><p class="muted">Recorded monthly sales revenue</p></div><a class="btn btn-soft" href="{{ url_for('sales') }}">View sales {{ icon("arrow") }}</a></div>
+    <div class="sales-bars" role="img" aria-label="Monthly sales revenue chart">
+      {% for point in d.chart %}
+      <div class="sales-bar-column"><div class="sales-bar-value">${{ "{:,.0f}".format(point.revenue) }}</div><div class="sales-bar" style="height: {{ point.height }}%"></div><span>{{ point.label }}</span></div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="card panel stock-health-panel">
+    <div class="panel-head"><div><p class="eyebrow">Attention</p><h2>Stock health</h2></div><a class="text-link" href="{{ url_for('inventory') }}">Manage inventory {{ icon("arrow") }}</a></div>
+    <div class="health-overview">
+      <div class="health-ring" style="--health: {{ d.healthy_pct }}"><span>{{ d.healthy_pct }}<small>%</small></span></div>
+      <div><strong>Healthy inventory</strong><p>{{ d.n_attention }} items require attention</p><small>{{ d.n_stocked }} items have quantity records</small></div>
+    </div>
+    <ul class="health-list">
+      <li><span><i class="dot green"></i> In stock</span><strong>{{ d.n_healthy }}</strong></li>
+      <li><span><i class="dot amber"></i> Low stock / Reorder soon</span><strong>{{ d.n_low + d.n_soon }}</strong></li>
+      <li><span><i class="dot red"></i> Out of stock</span><strong>{{ d.n_out }}</strong></li>
+      <li><span><i class="dot gray"></i> Overstock / No stock data</span><strong>{{ d.n_over + d.n_no_data }}</strong></li>
+    </ul>
+  </article>
+</section>
+
+<section class="card panel table-card">
+  <div class="panel-head"><div><p class="eyebrow">Live inventory</p><h2>Items requiring attention</h2><p class="muted">Review stock exceptions and update quantities.</p></div><a class="btn btn-soft" href="{{ url_for('inventory') }}">View inventory {{ icon("arrow") }}</a></div>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>SKU</th><th>Product</th><th>Category</th><th>Quantity</th><th>Status</th></tr></thead>
+    <tbody>{% for r in d.attention_rows %}<tr><td>{{ r.sku }}</td><td><strong>{{ r.name }}</strong></td><td>{{ r.category }}</td><td>{{ r.on_hand }}</td><td><span class="chip chip-{{ 'low' if r.status in ['Out of stock','Low stock'] else 'soon' }}">{{ r.status }}</span></td></tr>{% else %}<tr><td class="empty" colspan="5">No stock exceptions were found.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

@@ -1,0 +1,267 @@
+Frequency,Horizon,Variant,Model,Origin date,Target date,Lead,Actual,Forecast
+daily,7,baseline,Naive,2024-12-24,2024-12-25,1,300.0,251.0
+daily,7,baseline,Naive,2024-12-24,2024-12-26,2,0.0,251.0
+daily,7,baseline,Naive,2024-12-24,2024-12-27,3,0.0,251.0
+daily,7,baseline,Naive,2024-12-24,2024-12-28,4,0.0,251.0
+daily,7,baseline,Naive,2024-12-24,2024-12-29,5,379.0,251.0
+daily,7,baseline,Naive,2024-12-24,2024-12-30,6,212.0,251.0
+daily,7,baseline,Naive,2024-12-24,2024-12-31,7,181.0,251.0
+daily,7,baseline,Seasonal Naive,2024-12-24,2024-12-25,1,300.0,0.0
+daily,7,baseline,Seasonal Naive,2024-12-24,2024-12-26,2,0.0,326.0
+daily,7,baseline,Seasonal Naive,2024-12-24,2024-12-27,3,0.0,0.0
+daily,7,baseline,Seasonal Naive,2024-12-24,2024-12-28,4,0.0,0.0
+daily,7,baseline,Seasonal Naive,2024-12-24,2024-12-29,5,379.0,19.0
+daily,7,baseline,Seasonal Naive,2024-12-24,2024-12-30,6,212.0,84.0
+daily,7,baseline,Seasonal Naive,2024-12-24,2024-12-31,7,181.0,251.0
+daily,7,baseline,ARIMA,2024-12-24,2024-12-25,1,300.0,135.77223823359546
+daily,7,baseline,ARIMA,2024-12-24,2024-12-26,2,0.0,138.86959760983962
+daily,7,baseline,ARIMA,2024-12-24,2024-12-27,3,0.0,138.786339591472
+daily,7,baseline,ARIMA,2024-12-24,2024-12-28,4,0.0,138.78857759384127
+daily,7,baseline,ARIMA,2024-12-24,2024-12-29,5,379.0,138.78851743561623
+daily,7,baseline,ARIMA,2024-12-24,2024-12-30,6,212.0,138.7885190526887
+daily,7,baseline,ARIMA,2024-12-24,2024-12-31,7,181.0,138.7885190092213
+daily,7,baseline,SARIMA,2024-12-24,2024-12-25,1,300.0,99.71523669896098
+daily,7,baseline,SARIMA,2024-12-24,2024-12-26,2,0.0,193.06598073827314
+daily,7,baseline,SARIMA,2024-12-24,2024-12-27,3,0.0,90.26380789513303
+daily,7,baseline,SARIMA,2024-12-24,2024-12-28,4,0.0,123.65443244297774
+daily,7,baseline,SARIMA,2024-12-24,2024-12-29,5,379.0,161.95273119614583
+daily,7,baseline,SARIMA,2024-12-24,2024-12-30,6,212.0,110.41424942687493
+daily,7,baseline,SARIMA,2024-12-24,2024-12-31,7,181.0,165.3257705743979
+daily,7,baseline,Prophet,2024-12-24,2024-12-25,1,300.0,125.924373528662
+daily,7,baseline,Prophet,2024-12-24,2024-12-26,2,0.0,155.58136593761142
+daily,7,baseline,Prophet,2024-12-24,2024-12-27,3,0.0,128.83162234091876
+daily,7,baseline,Prophet,2024-12-24,2024-12-28,4,0.0,132.06628316510714
+daily,7,baseline,Prophet,2024-12-24,2024-12-29,5,379.0,148.12783233029825
+daily,7,baseline,Prophet,2024-12-24,2024-12-30,6,212.0,111.50309217758965
+daily,7,baseline,Prophet,2024-12-24,2024-12-31,7,181.0,145.72227161442265
+daily,7,baseline,Random Forest,2024-12-24,2024-12-25,1,300.0,108.22521904761906
+daily,7,baseline,Random Forest,2024-12-24,2024-12-26,2,0.0,97.07815555555553
+daily,7,baseline,Random Forest,2024-12-24,2024-12-27,3,0.0,171.72347142857137
+daily,7,baseline,Random Forest,2024-12-24,2024-12-28,4,0.0,157.89343809523808
+daily,7,baseline,Random Forest,2024-12-24,2024-12-29,5,379.0,120.21258888888892
+daily,7,baseline,Random Forest,2024-12-24,2024-12-30,6,212.0,144.03062857142854
+daily,7,baseline,Random Forest,2024-12-24,2024-12-31,7,181.0,139.06496507936504
+daily,7,baseline,Croston SBA,2024-12-24,2024-12-25,1,300.0,107.73597475409119
+daily,7,baseline,Croston SBA,2024-12-24,2024-12-26,2,0.0,107.73597475409119
+daily,7,baseline,Croston SBA,2024-12-24,2024-12-27,3,0.0,107.73597475409119
+daily,7,baseline,Croston SBA,2024-12-24,2024-12-28,4,0.0,107.73597475409119
+daily,7,baseline,Croston SBA,2024-12-24,2024-12-29,5,379.0,107.73597475409119
+daily,7,baseline,Croston SBA,2024-12-24,2024-12-30,6,212.0,107.73597475409119
+daily,7,baseline,Croston SBA,2024-12-24,2024-12-31,7,181.0,107.73597475409119
+daily,7,baseline,Weekly Profile,2024-12-24,2024-12-25,1,300.0,103.62493208470022
+daily,7,baseline,Weekly Profile,2024-12-24,2024-12-26,2,0.0,127.40073354574133
+daily,7,baseline,Weekly Profile,2024-12-24,2024-12-27,3,0.0,105.97806381194512
+daily,7,baseline,Weekly Profile,2024-12-24,2024-12-28,4,0.0,108.56744639682866
+daily,7,baseline,Weekly Profile,2024-12-24,2024-12-29,5,379.0,121.42882416078471
+daily,7,baseline,Weekly Profile,2024-12-24,2024-12-30,6,212.0,106.69483571109026
+daily,7,baseline,Weekly Profile,2024-12-24,2024-12-31,7,181.0,138.44024275650415
+daily,7,iqr_capped_training,Naive,2024-12-24,2024-12-25,1,300.0,251.0
+daily,7,iqr_capped_training,Naive,2024-12-24,2024-12-26,2,0.0,251.0
+daily,7,iqr_capped_training,Naive,2024-12-24,2024-12-27,3,0.0,251.0
+daily,7,iqr_capped_training,Naive,2024-12-24,2024-12-28,4,0.0,251.0
+daily,7,iqr_capped_training,Naive,2024-12-24,2024-12-29,5,379.0,251.0
+daily,7,iqr_capped_training,Naive,2024-12-24,2024-12-30,6,212.0,251.0
+daily,7,iqr_capped_training,Naive,2024-12-24,2024-12-31,7,181.0,251.0
+daily,7,iqr_capped_training,Seasonal Naive,2024-12-24,2024-12-25,1,300.0,0.0
+daily,7,iqr_capped_training,Seasonal Naive,2024-12-24,2024-12-26,2,0.0,326.0
+daily,7,iqr_capped_training,Seasonal Naive,2024-12-24,2024-12-27,3,0.0,0.0
+daily,7,iqr_capped_training,Seasonal Naive,2024-12-24,2024-12-28,4,0.0,0.0
+daily,7,iqr_capped_training,Seasonal Naive,2024-12-24,2024-12-29,5,379.0,19.0
+daily,7,iqr_capped_training,Seasonal Naive,2024-12-24,2024-12-30,6,212.0,84.0
+daily,7,iqr_capped_training,Seasonal Naive,2024-12-24,2024-12-31,7,181.0,251.0
+daily,7,iqr_capped_training,ARIMA,2024-12-24,2024-12-25,1,300.0,134.78616650385038
+daily,7,iqr_capped_training,ARIMA,2024-12-24,2024-12-26,2,0.0,136.85340875936961
+daily,7,iqr_capped_training,ARIMA,2024-12-24,2024-12-27,3,0.0,136.81663611006925
+daily,7,iqr_capped_training,ARIMA,2024-12-24,2024-12-28,4,0.0,136.81729023163288
+daily,7,iqr_capped_training,ARIMA,2024-12-24,2024-12-29,5,379.0,136.81727859594636
+daily,7,iqr_capped_training,ARIMA,2024-12-24,2024-12-30,6,212.0,136.81727880292502
+daily,7,iqr_capped_training,ARIMA,2024-12-24,2024-12-31,7,181.0,136.81727879924324
+daily,7,iqr_capped_training,SARIMA,2024-12-24,2024-12-25,1,300.0,101.23674699811494
+daily,7,iqr_capped_training,SARIMA,2024-12-24,2024-12-26,2,0.0,182.32975015192608
+daily,7,iqr_capped_training,SARIMA,2024-12-24,2024-12-27,3,0.0,88.70243261942204
+daily,7,iqr_capped_training,SARIMA,2024-12-24,2024-12-28,4,0.0,124.46478233466027
+daily,7,iqr_capped_training,SARIMA,2024-12-24,2024-12-29,5,379.0,156.7372142088875
+daily,7,iqr_capped_training,SARIMA,2024-12-24,2024-12-30,6,212.0,110.02407752282257
+daily,7,iqr_capped_training,SARIMA,2024-12-24,2024-12-31,7,181.0,162.88521722545994
+daily,7,iqr_capped_training,Prophet,2024-12-24,2024-12-25,1,300.0,123.94000947043844
+daily,7,iqr_capped_training,Prophet,2024-12-24,2024-12-26,2,0.0,150.4634312004975
+daily,7,iqr_capped_training,Prophet,2024-12-24,2024-12-27,3,0.0,122.8922236562423
+daily,7,iqr_capped_training,Prophet,2024-12-24,2024-12-28,4,0.0,130.45007085050085
+daily,7,iqr_capped_training,Prophet,2024-12-24,2024-12-29,5,379.0,143.08520000503174
+daily,7,iqr_capped_training,Prophet,2024-12-24,2024-12-30,6,212.0,108.9705807840175
+daily,7,iqr_capped_training,Prophet,2024-12-24,2024-12-31,7,181.0,143.9102709714508
+daily,7,iqr_capped_training,Random Forest,2024-12-24,2024-12-25,1,300.0,106.31184761904768
+daily,7,iqr_capped_training,Random Forest,2024-12-24,2024-12-26,2,0.0,99.2818476190476
+daily,7,iqr_capped_training,Random Forest,2024-12-24,2024-12-27,3,0.0,151.85365952380957
+daily,7,iqr_capped_training,Random Forest,2024-12-24,2024-12-28,4,0.0,153.45792380952375
+daily,7,iqr_capped_training,Random Forest,2024-12-24,2024-12-29,5,379.0,152.77342142857145
+daily,7,iqr_capped_training,Random Forest,2024-12-24,2024-12-30,6,212.0,169.74787777777786
+daily,7,iqr_capped_training,Random Forest,2024-12-24,2024-12-31,7,181.0,151.29456349206342
+daily,7,iqr_capped_training,Croston SBA,2024-12-24,2024-12-25,1,300.0,107.6151168756493
+daily,7,iqr_capped_training,Croston SBA,2024-12-24,2024-12-26,2,0.0,107.6151168756493
+daily,7,iqr_capped_training,Croston SBA,2024-12-24,2024-12-27,3,0.0,107.6151168756493
+daily,7,iqr_capped_training,Croston SBA,2024-12-24,2024-12-28,4,0.0,107.6151168756493
+daily,7,iqr_capped_training,Croston SBA,2024-12-24,2024-12-29,5,379.0,107.6151168756493
+daily,7,iqr_capped_training,Croston SBA,2024-12-24,2024-12-30,6,212.0,107.6151168756493
+daily,7,iqr_capped_training,Croston SBA,2024-12-24,2024-12-31,7,181.0,107.6151168756493
+daily,7,iqr_capped_training,Weekly Profile,2024-12-24,2024-12-25,1,300.0,105.04110815119603
+daily,7,iqr_capped_training,Weekly Profile,2024-12-24,2024-12-26,2,0.0,126.67947295664757
+daily,7,iqr_capped_training,Weekly Profile,2024-12-24,2024-12-27,3,0.0,104.22684380590779
+daily,7,iqr_capped_training,Weekly Profile,2024-12-24,2024-12-28,4,0.0,110.38155218402433
+daily,7,iqr_capped_training,Weekly Profile,2024-12-24,2024-12-29,5,379.0,120.67102290222425
+daily,7,iqr_capped_training,Weekly Profile,2024-12-24,2024-12-30,6,212.0,107.24925393132393
+daily,7,iqr_capped_training,Weekly Profile,2024-12-24,2024-12-31,7,181.0,140.10087016170266
+weekly,4,baseline,Naive,2024-11-25,2024-12-02,1,1286.0,1294.0
+weekly,4,baseline,Naive,2024-11-25,2024-12-09,2,532.0,1294.0
+weekly,4,baseline,Naive,2024-11-25,2024-12-16,3,496.0,1294.0
+weekly,4,baseline,Naive,2024-11-25,2024-12-23,4,1014.0,1294.0
+weekly,4,baseline,Seasonal Naive,2024-11-25,2024-12-02,1,1286.0,934.0
+weekly,4,baseline,Seasonal Naive,2024-11-25,2024-12-09,2,532.0,1674.0
+weekly,4,baseline,Seasonal Naive,2024-11-25,2024-12-16,3,496.0,371.0
+weekly,4,baseline,Seasonal Naive,2024-11-25,2024-12-23,4,1014.0,758.0
+weekly,4,baseline,ARIMA,2024-11-25,2024-12-02,1,1286.0,929.8508356782786
+weekly,4,baseline,ARIMA,2024-11-25,2024-12-09,2,532.0,980.0423090417737
+weekly,4,baseline,ARIMA,2024-11-25,2024-12-16,3,496.0,973.1243088231249
+weekly,4,baseline,ARIMA,2024-11-25,2024-12-23,4,1014.0,974.0778318782985
+weekly,4,baseline,SARIMA,2024-11-25,2024-12-02,1,1286.0,330.5257075087957
+weekly,4,baseline,SARIMA,2024-11-25,2024-12-09,2,532.0,1428.1116576675784
+weekly,4,baseline,SARIMA,2024-11-25,2024-12-16,3,496.0,0.0
+weekly,4,baseline,SARIMA,2024-11-25,2024-12-23,4,1014.0,426.05339062536603
+weekly,4,baseline,Prophet,2024-11-25,2024-12-02,1,1286.0,961.6378687720121
+weekly,4,baseline,Prophet,2024-11-25,2024-12-09,2,532.0,961.4823936330243
+weekly,4,baseline,Prophet,2024-11-25,2024-12-16,3,496.0,961.3269184940367
+weekly,4,baseline,Prophet,2024-11-25,2024-12-23,4,1014.0,961.171443355049
+weekly,4,baseline,Random Forest,2024-11-25,2024-12-02,1,1286.0,854.1669285714289
+weekly,4,baseline,Random Forest,2024-11-25,2024-12-09,2,532.0,1117.4118412698415
+weekly,4,baseline,Random Forest,2024-11-25,2024-12-16,3,496.0,925.925715873016
+weekly,4,baseline,Random Forest,2024-11-25,2024-12-23,4,1014.0,814.6301809523807
+weekly,4,baseline,Croston SBA,2024-11-25,2024-12-02,1,1286.0,938.4999366302828
+weekly,4,baseline,Croston SBA,2024-11-25,2024-12-09,2,532.0,938.4999366302828
+weekly,4,baseline,Croston SBA,2024-11-25,2024-12-16,3,496.0,938.4999366302828
+weekly,4,baseline,Croston SBA,2024-11-25,2024-12-23,4,1014.0,938.4999366302828
+weekly,4,iqr_capped_training,Naive,2024-11-25,2024-12-02,1,1286.0,1294.0
+weekly,4,iqr_capped_training,Naive,2024-11-25,2024-12-09,2,532.0,1294.0
+weekly,4,iqr_capped_training,Naive,2024-11-25,2024-12-16,3,496.0,1294.0
+weekly,4,iqr_capped_training,Naive,2024-11-25,2024-12-23,4,1014.0,1294.0
+weekly,4,iqr_capped_training,Seasonal Naive,2024-11-25,2024-12-02,1,1286.0,934.0
+weekly,4,iqr_capped_training,Seasonal Naive,2024-11-25,2024-12-09,2,532.0,1674.0
+weekly,4,iqr_capped_training,Seasonal Naive,2024-11-25,2024-12-16,3,496.0,371.0
+weekly,4,iqr_capped_training,Seasonal Naive,2024-11-25,2024-12-23,4,1014.0,758.0
+weekly,4,iqr_capped_training,ARIMA,2024-11-25,2024-12-02,1,1286.0,929.8508356782786
+weekly,4,iqr_capped_training,ARIMA,2024-11-25,2024-12-09,2,532.0,980.0423090417737
+weekly,4,iqr_capped_training,ARIMA,2024-11-25,2024-12-16,3,496.0,973.1243088231249
+weekly,4,iqr_capped_training,ARIMA,2024-11-25,2024-12-23,4,1014.0,974.0778318782985
+weekly,4,iqr_capped_training,SARIMA,2024-11-25,2024-12-02,1,1286.0,330.5257075087957
+weekly,4,iqr_capped_training,SARIMA,2024-11-25,2024-12-09,2,532.0,1428.1116576675784
+weekly,4,iqr_capped_training,SARIMA,2024-11-25,2024-12-16,3,496.0,0.0
+weekly,4,iqr_capped_training,SARIMA,2024-11-25,2024-12-23,4,1014.0,426.05339062536603
+weekly,4,iqr_capped_training,Prophet,2024-11-25,2024-12-02,1,1286.0,961.6378687720121
+weekly,4,iqr_capped_training,Prophet,2024-11-25,2024-12-09,2,532.0,961.4823936330243
+weekly,4,iqr_capped_training,Prophet,2024-11-25,2024-12-16,3,496.0,961.3269184940367
+weekly,4,iqr_capped_training,Prophet,2024-11-25,2024-12-23,4,1014.0,961.171443355049
+weekly,4,iqr_capped_training,Random Forest,2024-11-25,2024-12-02,1,1286.0,854.166928571429
+weekly,4,iqr_capped_training,Random Forest,2024-11-25,2024-12-09,2,532.0,1117.4118412698417
+weekly,4,iqr_capped_training,Random Forest,2024-11-25,2024-12-16,3,496.0,925.9257158730162
+weekly,4,iqr_capped_training,Random Forest,2024-11-25,2024-12-23,4,1014.0,814.6301809523806
+weekly,4,iqr_capped_training,Croston SBA,2024-11-25,2024-12-02,1,1286.0,938.4999366302828
+weekly,4,iqr_capped_training,Croston SBA,2024-11-25,2024-12-09,2,532.0,938.4999366302828
+weekly,4,iqr_capped_training,Croston SBA,2024-11-25,2024-12-16,3,496.0,938.4999366302828
+weekly,4,iqr_capped_training,Croston SBA,2024-11-25,2024-12-23,4,1014.0,938.4999366302828
+monthly,6,baseline,Naive,2024-06-01,2024-07-01,1,4923.0,3278.0
+monthly,6,baseline,Naive,2024-06-01,2024-08-01,2,4337.0,3278.0
+monthly,6,baseline,Naive,2024-06-01,2024-09-01,3,4243.0,3278.0
+monthly,6,baseline,Naive,2024-06-01,2024-10-01,4,4408.0,3278.0
+monthly,6,baseline,Naive,2024-06-01,2024-11-01,5,4371.0,3278.0
+monthly,6,baseline,Naive,2024-06-01,2024-12-01,6,3837.0,3278.0
+monthly,6,baseline,Seasonal Naive,2024-06-01,2024-07-01,1,4923.0,4358.0
+monthly,6,baseline,Seasonal Naive,2024-06-01,2024-08-01,2,4337.0,4120.0
+monthly,6,baseline,Seasonal Naive,2024-06-01,2024-09-01,3,4243.0,3195.0
+monthly,6,baseline,Seasonal Naive,2024-06-01,2024-10-01,4,4408.0,4187.0
+monthly,6,baseline,Seasonal Naive,2024-06-01,2024-11-01,5,4371.0,6107.0
+monthly,6,baseline,Seasonal Naive,2024-06-01,2024-12-01,6,3837.0,4318.0
+monthly,6,baseline,ARIMA,2024-06-01,2024-07-01,1,4923.0,4141.00947710053
+monthly,6,baseline,ARIMA,2024-06-01,2024-08-01,2,4337.0,4092.2000384825074
+monthly,6,baseline,ARIMA,2024-06-01,2024-09-01,3,4243.0,4094.9605658711644
+monthly,6,baseline,ARIMA,2024-06-01,2024-10-01,4,4408.0,4094.8044380467254
+monthly,6,baseline,ARIMA,2024-06-01,2024-11-01,5,4371.0,4094.813268206377
+monthly,6,baseline,ARIMA,2024-06-01,2024-12-01,6,3837.0,4094.812768796872
+monthly,6,baseline,SARIMA,2024-06-01,2024-07-01,1,4923.0,1131.557945921757
+monthly,6,baseline,SARIMA,2024-06-01,2024-08-01,2,4337.0,0.0
+monthly,6,baseline,SARIMA,2024-06-01,2024-09-01,3,4243.0,0.0
+monthly,6,baseline,SARIMA,2024-06-01,2024-10-01,4,4408.0,0.0
+monthly,6,baseline,SARIMA,2024-06-01,2024-11-01,5,4371.0,0.0
+monthly,6,baseline,SARIMA,2024-06-01,2024-12-01,6,3837.0,0.0
+monthly,6,baseline,Prophet,2024-06-01,2024-07-01,1,4923.0,3919.438772312866
+monthly,6,baseline,Prophet,2024-06-01,2024-08-01,2,4337.0,3884.6109079351872
+monthly,6,baseline,Prophet,2024-06-01,2024-09-01,3,4243.0,3849.7830435575092
+monthly,6,baseline,Prophet,2024-06-01,2024-10-01,4,4408.0,3816.078658675885
+monthly,6,baseline,Prophet,2024-06-01,2024-11-01,5,4371.0,3781.250794298206
+monthly,6,baseline,Prophet,2024-06-01,2024-12-01,6,3837.0,3747.546409416582
+monthly,6,baseline,Random Forest,2024-06-01,2024-07-01,1,4923.0,4288.686365079364
+monthly,6,baseline,Random Forest,2024-06-01,2024-08-01,2,4337.0,4390.438560317461
+monthly,6,baseline,Random Forest,2024-06-01,2024-09-01,3,4243.0,4039.0069952380954
+monthly,6,baseline,Random Forest,2024-06-01,2024-10-01,4,4408.0,3908.086974603174
+monthly,6,baseline,Random Forest,2024-06-01,2024-11-01,5,4371.0,4327.057125396826
+monthly,6,baseline,Random Forest,2024-06-01,2024-12-01,6,3837.0,4180.935063492064
+monthly,6,baseline,Croston SBA,2024-06-01,2024-07-01,1,4923.0,3958.1637935320155
+monthly,6,baseline,Croston SBA,2024-06-01,2024-08-01,2,4337.0,3958.1637935320155
+monthly,6,baseline,Croston SBA,2024-06-01,2024-09-01,3,4243.0,3958.1637935320155
+monthly,6,baseline,Croston SBA,2024-06-01,2024-10-01,4,4408.0,3958.1637935320155
+monthly,6,baseline,Croston SBA,2024-06-01,2024-11-01,5,4371.0,3958.1637935320155
+monthly,6,baseline,Croston SBA,2024-06-01,2024-12-01,6,3837.0,3958.1637935320155
+monthly,6,iqr_capped_training,Naive,2024-06-01,2024-07-01,1,4923.0,3278.0
+monthly,6,iqr_capped_training,Naive,2024-06-01,2024-08-01,2,4337.0,3278.0
+monthly,6,iqr_capped_training,Naive,2024-06-01,2024-09-01,3,4243.0,3278.0
+monthly,6,iqr_capped_training,Naive,2024-06-01,2024-10-01,4,4408.0,3278.0
+monthly,6,iqr_capped_training,Naive,2024-06-01,2024-11-01,5,4371.0,3278.0
+monthly,6,iqr_capped_training,Naive,2024-06-01,2024-12-01,6,3837.0,3278.0
+monthly,6,iqr_capped_training,Seasonal Naive,2024-06-01,2024-07-01,1,4923.0,4358.0
+monthly,6,iqr_capped_training,Seasonal Naive,2024-06-01,2024-08-01,2,4337.0,4120.0
+monthly,6,iqr_capped_training,Seasonal Naive,2024-06-01,2024-09-01,3,4243.0,3195.0
+monthly,6,iqr_capped_training,Seasonal Naive,2024-06-01,2024-10-01,4,4408.0,4187.0
+monthly,6,iqr_capped_training,Seasonal Naive,2024-06-01,2024-11-01,5,4371.0,5377.25
+monthly,6,iqr_capped_training,Seasonal Naive,2024-06-01,2024-12-01,6,3837.0,4318.0
+monthly,6,iqr_capped_training,ARIMA,2024-06-01,2024-07-01,1,4923.0,4212.616561861911
+monthly,6,iqr_capped_training,ARIMA,2024-06-01,2024-08-01,2,4337.0,4057.0886468618637
+monthly,6,iqr_capped_training,ARIMA,2024-06-01,2024-09-01,3,4243.0,4082.9697764409
+monthly,6,iqr_capped_training,ARIMA,2024-06-01,2024-10-01,4,4408.0,4078.6629427237076
+monthly,6,iqr_capped_training,ARIMA,2024-06-01,2024-11-01,5,4371.0,4079.379635424886
+monthly,6,iqr_capped_training,ARIMA,2024-06-01,2024-12-01,6,3837.0,4079.2603718401624
+monthly,6,iqr_capped_training,SARIMA,2024-06-01,2024-07-01,1,4923.0,1131.557945921756
+monthly,6,iqr_capped_training,SARIMA,2024-06-01,2024-08-01,2,4337.0,0.0
+monthly,6,iqr_capped_training,SARIMA,2024-06-01,2024-09-01,3,4243.0,0.0
+monthly,6,iqr_capped_training,SARIMA,2024-06-01,2024-10-01,4,4408.0,0.0
+monthly,6,iqr_capped_training,SARIMA,2024-06-01,2024-11-01,5,4371.0,0.0
+monthly,6,iqr_capped_training,SARIMA,2024-06-01,2024-12-01,6,3837.0,0.0
+monthly,6,iqr_capped_training,Prophet,2024-06-01,2024-07-01,1,4923.0,3837.5876478478094
+monthly,6,iqr_capped_training,Prophet,2024-06-01,2024-08-01,2,4337.0,3806.181876369361
+monthly,6,iqr_capped_training,Prophet,2024-06-01,2024-09-01,3,4243.0,3774.7761048909133
+monthly,6,iqr_capped_training,Prophet,2024-06-01,2024-10-01,4,4408.0,3744.383422814996
+monthly,6,iqr_capped_training,Prophet,2024-06-01,2024-11-01,5,4371.0,3712.977651336548
+monthly,6,iqr_capped_training,Prophet,2024-06-01,2024-12-01,6,3837.0,3682.5849692606303
+monthly,6,iqr_capped_training,Random Forest,2024-06-01,2024-07-01,1,4923.0,4156.307380555555
+monthly,6,iqr_capped_training,Random Forest,2024-06-01,2024-08-01,2,4337.0,4360.991780555558
+monthly,6,iqr_capped_training,Random Forest,2024-06-01,2024-09-01,3,4243.0,3975.6713202380943
+monthly,6,iqr_capped_training,Random Forest,2024-06-01,2024-10-01,4,4408.0,4020.8496269841266
+monthly,6,iqr_capped_training,Random Forest,2024-06-01,2024-11-01,5,4371.0,4350.930894444446
+monthly,6,iqr_capped_training,Random Forest,2024-06-01,2024-12-01,6,3837.0,4250.68708015873
+monthly,6,iqr_capped_training,Croston SBA,2024-06-01,2024-07-01,1,4923.0,3925.0052630683913
+monthly,6,iqr_capped_training,Croston SBA,2024-06-01,2024-08-01,2,4337.0,3925.0052630683913
+monthly,6,iqr_capped_training,Croston SBA,2024-06-01,2024-09-01,3,4243.0,3925.0052630683913
+monthly,6,iqr_capped_training,Croston SBA,2024-06-01,2024-10-01,4,4408.0,3925.0052630683913
+monthly,6,iqr_capped_training,Croston SBA,2024-06-01,2024-11-01,5,4371.0,3925.0052630683913
+monthly,6,iqr_capped_training,Croston SBA,2024-06-01,2024-12-01,6,3837.0,3925.0052630683913
+quarterly,1,baseline,Naive,2024-07-01,2024-10-01,1,12616.0,13503.0
+quarterly,1,baseline,Seasonal Naive,2024-07-01,2024-10-01,1,12616.0,14612.0
+quarterly,1,baseline,ARIMA,2024-07-01,2024-10-01,1,12616.0,13246.205745904332
+quarterly,1,baseline,SARIMA,2024-07-01,2024-10-01,1,12616.0,16442.0
+quarterly,1,baseline,Prophet,2024-07-01,2024-10-01,1,12616.0,13022.427616218854
+quarterly,1,baseline,Random Forest,2024-07-01,2024-10-01,1,12616.0,12958.769
+quarterly,1,baseline,Croston SBA,2024-07-01,2024-10-01,1,12616.0,12064.512814349999
+quarterly,1,iqr_capped_training,Naive,2024-07-01,2024-10-01,1,12616.0,13503.0
+quarterly,1,iqr_capped_training,Seasonal Naive,2024-07-01,2024-10-01,1,12616.0,14612.0
+quarterly,1,iqr_capped_training,ARIMA,2024-07-01,2024-10-01,1,12616.0,13246.205745904332
+quarterly,1,iqr_capped_training,SARIMA,2024-07-01,2024-10-01,1,12616.0,16442.0
+quarterly,1,iqr_capped_training,Prophet,2024-07-01,2024-10-01,1,12616.0,13022.427616218854
+quarterly,1,iqr_capped_training,Random Forest,2024-07-01,2024-10-01,1,12616.0,12958.769
+quarterly,1,iqr_capped_training,Croston SBA,2024-07-01,2024-10-01,1,12616.0,12064.512814349999

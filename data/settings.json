@@ -1,0 +1,19 @@
+{
+  "store_name": "Santos General Store",
+  "user_name": "Maria Santos",
+  "horizon_days": 7,
+  "lead_time_days": 14,
+  "safety_days": 14,
+  "overstock_days": 90,
+  "contact_email": "",
+  "timezone": "(GMT+08:00) Philippines / Singapore",
+  "refresh": "Weekly",
+  "notify_low": true,
+  "notify_over": true,
+  "notify_weekly": false,
+  "forecast_horizon": 90,
+  "retraining_schedule": "Weekly",
+  "confidence_threshold": 85,
+  "model": "ARIMA",
+  "theme": "light"
+}
