@@ -19,6 +19,7 @@ from auth import init_auth
 
 from flask import Flask, Response, abort, redirect, render_template, request, send_file, url_for, session
 from dashboard import SETTINGS, build_dashboard, recommendations_csv
+from data_layer import load_sales
 import workspace
 from lab.forecasting import auto_select_prior_only, prepare_series, run_backtest
 
@@ -29,6 +30,7 @@ DEFAULT_DATA = ROOT / "data" / "retail-daily-sales.csv"
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 MAX_CACHED_RESULTS = 32
 RESULT_CACHE: OrderedDict[str, dict[str, str]] = OrderedDict()
+INVENTORY_IMPORT_PREVIEWS: OrderedDict[str, dict] = OrderedDict()
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_BYTES
@@ -273,7 +275,8 @@ def _read_input(upload: object) -> tuple[pd.DataFrame, str]:
     if upload is not None and getattr(upload, "filename", ""):
         raw = pd.read_csv(upload.stream)
         return raw, Path(upload.filename).name
-    return pd.read_csv(DEFAULT_DATA), DEFAULT_DATA.name
+    source = load_sales()
+    return source[["date", "units_sold"]].copy(), DEFAULT_DATA.name
 
 
 def _count_filled_periods(raw: pd.DataFrame, frequency: str, series: pd.Series) -> int:
@@ -363,7 +366,7 @@ def _admin_required() -> None:
 def dashboard():
     hour = datetime.now().hour
     greeting = "morning" if hour < 12 else "afternoon" if hour < 18 else "evening"
-    return render_template("dashboard.html", d=workspace.dashboard_page(), greeting=greeting)
+    return render_template("dashboard.html", d=workspace.dashboard_page(request.args), greeting=greeting)
 
 # ------------------------------------------------------------- RetailCompass pages
 
@@ -398,6 +401,35 @@ def inventory_update():
     if errors:
         return render_template("inventory.html", d=workspace.inventory_page(request.args), errors=errors, saved=None), 400
     return redirect(url_for("inventory", saved="updated"))
+
+
+@app.post("/inventory/import/preview")
+def inventory_import_preview():
+    upload = request.files.get("inventory_file")
+    if upload is None or not upload.filename:
+        return render_template("inventory.html", d=workspace.inventory_page(request.args), errors=["Choose a CSV file to import."], saved=None, preview=None), 400
+    result = workspace.preview_inventory_import(upload)
+    if result["errors"]:
+        return render_template("inventory.html", d=workspace.inventory_page(request.args), errors=result["errors"], saved=None, preview=None), 400
+    token = secrets.token_urlsafe(18)
+    INVENTORY_IMPORT_PREVIEWS[token] = result
+    INVENTORY_IMPORT_PREVIEWS.move_to_end(token)
+    while len(INVENTORY_IMPORT_PREVIEWS) > 20:
+        INVENTORY_IMPORT_PREVIEWS.popitem(last=False)
+    preview = {"token": token, "summary": result["summary"], "rows": result["preview_rows"]}
+    return render_template("inventory.html", d=workspace.inventory_page(request.args), errors=[], saved=None, preview=preview)
+
+
+@app.post("/inventory/import/apply")
+def inventory_import_apply():
+    token = request.form.get("preview_token", "")
+    result = INVENTORY_IMPORT_PREVIEWS.pop(token, None)
+    if result is None:
+        return render_template("inventory.html", d=workspace.inventory_page(request.args), errors=["The import preview expired. Upload the CSV again."], saved=None, preview=None), 400
+    errors = workspace.apply_inventory_import(result["frame"], result["expected_digest"])
+    if errors:
+        return render_template("inventory.html", d=workspace.inventory_page(request.args), errors=errors, saved=None, preview=None), 409
+    return redirect(url_for("inventory", saved="imported"))
 
 
 @app.get("/products")

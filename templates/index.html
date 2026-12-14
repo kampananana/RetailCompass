@@ -6,24 +6,26 @@
   <div>
     <p class="crumb">Workspace / Forecast lab</p>
     <h1>Forecast lab</h1>
-    <p class="sub">Compare forecasting models over daily, weekly, monthly, quarterly, or yearly horizons.</p>
+    <p class="sub">Compare models using historical backtesting.</p>
   </div>
 </header>
-  <p class="notice">
-    <strong>Daily data assumption:</strong> calendar dates with no sales records are treated as zero sales, as selected for this test system. This is an assumption for backtesting, not proof that the original file recorded every zero-sales day.
-  </p>
+  <details class="help-details"><summary>Data assumption</summary><p>Calendar dates with no sales records are treated as zero sales for daily backtesting. This is a modelling assumption, not proof that the source file recorded every zero-sales day.</p></details>
 
   {% if error %}
+  {% if "Not enough observations" in error %}
+  <div class="notice" role="alert"><strong>Not enough data.</strong> {{ error }} Add more history or choose a shorter horizon.</div>
+  {% else %}
   <div class="error" role="alert"><strong>Could not run the test:</strong> {{ error }}</div>
+  {% endif %}
   {% endif %}
 
   <section class="card panel">
-    <h2>Configure a backtest</h2>
+    <h2>Backtest settings</h2>
     <form action="{{ url_for('run') }}" method="post" enctype="multipart/form-data">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="form-grid">
         <div>
-          <label for="frequency">Forecast frequency</label>
+          <label for="frequency">Forecast frequency <span class="info-tip" title="The interval used to group historical demand before testing model predictions.">ⓘ</span></label>
           <select id="frequency" name="frequency">
             <option value="daily" {% if frequency == "daily" %}selected{% endif %}>Daily (1-60 days)</option>
             <option value="weekly" {% if frequency == "weekly" %}selected{% endif %}>Weekly (1-12 weeks)</option>
@@ -33,25 +35,25 @@
           </select>
         </div>
         <div>
-          <label for="mode">Evaluation mode</label>
+          <label for="mode">Evaluation mode <span class="info-tip" title="Single tests one horizon; sweep compares forecast errors at each lead using the same test origins.">ⓘ</span></label>
           <select id="mode" name="mode">
             <option value="single" {% if mode == "single" %}selected{% endif %}>One chosen horizon</option>
             <option value="sweep" {% if mode == "sweep" %}selected{% endif %}>Sweep every lead in the range (same origins)</option>
           </select>
         </div>
         <div>
-          <label for="horizon">Chosen horizon</label>
+          <label for="horizon">Chosen horizon <span class="info-tip" title="Number of future periods evaluated at each rolling test origin.">ⓘ</span></label>
           <input id="horizon" name="horizon" type="number" min="1"
                  max="{% if frequency == 'daily' %}60{% elif frequency == 'weekly' %}12{% elif frequency == 'monthly' %}24{% elif frequency == 'quarterly' %}8{% else %}10{% endif %}"
                  value="{{ horizon or 7 }}" required>
         </div>
         <div>
-          <label for="max_origins">Rolling test origins</label>
+          <label for="max_origins">Rolling test origins <span class="info-tip" title="How many historical cutoff dates are used to evaluate forecasts.">ⓘ</span></label>
           <input id="max_origins" name="max_origins" type="number" min="1" max="60"
                  value="{{ max_origins or 5 }}" required>
         </div>
         <div>
-          <label for="data_file">Optional CSV upload</label>
+          <label for="data_file">Optional CSV upload <span class="info-tip" title="Use a separate CSV with date and units_sold columns for an isolated experiment.">ⓘ</span></label>
           <input id="data_file" name="data_file" type="file" accept=".csv,text/csv">
         </div>
         <div>
@@ -59,15 +61,14 @@
         </div>
       </div>
     </form>
-    <p class="footnote">Default: the copied <code>retail-daily-sales.csv</code>. CSV needs <code>date</code> and <code>units_sold</code> columns. Monthly horizon 3 is one quarter.</p>
-    <p class="footnote">A rolling-origin backtest forecasts the full selected horizon from each historical origin without using future actuals. The next origin then moves forward and uses only information that would have been available then.</p>
+    <details class="help-details"><summary>How rolling backtesting works</summary><p>Each test forecasts from a historical cutoff using only earlier observations. The cutoff then moves forward, and the process repeats. The default source is <code>retail-daily-sales.csv</code>; uploaded test files need <code>date</code> and <code>units_sold</code> columns.</p></details>
   </section>
 
   {% if results %}
   <section class="card panel">
     <h2>Backtest results</h2>
-    <p>Source: <strong>{{ source_name }}</strong>. Frequency: {{ frequency }}. Horizon: {{ horizon_description }}. Series length: {{ n_periods }} periods. Rolling origins used: {{ origins|length }}.</p>
-    <p class="muted">Missing calendar periods filled with zero: {{ missing_filled }}. Scores pool all successful origin/lead predictions through the selected horizon; they do not represent a probability of being right.</p>
+    <p class="muted">{{ source_name }} · {{ frequency }} · {{ horizon_description }} · {{ n_periods }} periods · {{ origins|length }} test origins.</p>
+    <details class="help-details"><summary>Read the evaluation method</summary><p>Missing calendar periods filled with zero: {{ missing_filled }}. Scores pool successful origin/lead predictions. They measure historical test error, not a probability that a future forecast will be correct.</p></details>
     {% if mode == "sweep" %}
     <p class="footnote">Lead sweep uses the same rolling origins for every lead. The configured maximum horizon determines which origins have enough future actuals.</p>
     {% endif %}
@@ -75,9 +76,9 @@
     <p><strong>Quarter view:</strong> the 3-month lead is included as one quarter; a 4-month horizon also reports the fourth month beyond that quarter.</p>
     {% endif %}
 
-    <h3>Automatic model selection by WAPE</h3>
+    <h3>Automatic model selection</h3>
     {% if selection_available %}
-      <p>The selector uses the first {{ selection_warmup_count }} origins to establish prior performance. At each later origin, it chooses the model with the lowest WAPE using only forecasts whose actual target dates are already observed. The chosen model is then evaluated on that later origin; it can change from origin to origin.</p>
+      <details class="help-details"><summary>How model selection works</summary><p>The selector uses the first {{ selection_warmup_count }} origins to establish prior performance. At each later origin, it selects the lowest-WAPE model using only already-observed results, then evaluates that choice on the next origin. The selected model may change between origins.</p></details>
       <p><strong>Leakage-safe selector holdout:</strong>
         {{ selection_summary["Forecast points"] }} forecast points,
         MAE {{ selection_summary["MAE"] }},
@@ -103,7 +104,7 @@
     {% else %}
       <p class="notice">{{ selection_reason }}</p>
     {% endif %}
-    <p class="footnote">The all-model comparison below is descriptive. Use the selector holdout above to judge the automated choice; ranking and evaluating on the same origins would overstate expected performance.</p>
+    <p class="footnote">Use the later-origin selector holdout to assess automated selection. The all-model comparison is descriptive.</p>
 
     <h3>Aggregate metrics through the selected horizon</h3>
     <div class="scroll">
@@ -125,11 +126,11 @@
         </tbody>
       </table>
     </div>
-    <p class="footnote">WAPE-based accuracy = 1 - WAPE; MAPE-based accuracy = 1 - MAPE. MAPE excludes zero-actual periods; WAPE remains volume-weighted. Negative accuracy complements are possible when error exceeds 100%.</p>
+    <details class="help-details"><summary>Metric definitions</summary><p>WAPE-based accuracy = 1 − WAPE. MAPE-based accuracy = 1 − MAPE and excludes zero-actual periods. WAPE is volume-weighted; its accuracy complement can be negative when error exceeds 100%.</p></details>
 
     <h3>Forecasts and error by lead</h3>
     <img class="lab-chart" src="data:image/png;base64,{{ chart }}" alt="Actual sales compared with model forecasts over the selected horizon, plus WAPE and actual sales by forecast lead">
-    <p class="footnote">The upper chart is zoomed to the selected forecast horizon and compares model predictions with actual sales from those dates in the dataset. The lower chart overlays mean actual sales per lead across origins on a right-hand axis.</p>
+    <details class="help-details"><summary>Chart guide</summary><p>The first chart compares forecasts with actual observations at a selected origin. The second shows WAPE by lead across rolling origins.</p></details>
 
     <details>
       <summary>Show model metrics for each forecast lead</summary>
@@ -184,11 +185,10 @@
   </section>
   {% endif %}
 
-  <section class="card panel">
-    <h2>Models included</h2>
-    <p>Naive, Seasonal Naive, ARIMA(1,1,1), SARIMA(1,1,1) with frequency-specific seasonality, Prophet, and a lag-feature Random Forest.</p>
-    <p class="footnote">This is an experimental comparison tool, not a production demand-planning system. Daily zero-filling may be inappropriate if the CSV omits unrecorded transactions or stock-outs; review the data assumptions before using results operationally.</p>
-  </section>
+  <details class="card panel help-details model-details">
+    <summary>Models and assumptions</summary>
+    <p>Naive, Seasonal Naive, ARIMA, SARIMA, Prophet, and lag-feature Random Forest are compared when their data requirements are met. Daily zero-filling may be inappropriate if the CSV omits unrecorded transactions or stock-outs.</p>
+  </details>
 </div>
 {% endblock %}
 
@@ -201,14 +201,12 @@
       daily: 60,
       weekly: 12,
       monthly: 24,
-      quarterly: 8,
       yearly: 10,
     };
     const defaultsByFrequency = {
       daily: 7,
       weekly: 4,
       monthly: 3,
-      quarterly: 2,
       yearly: 2,
     };
     const selected = frequencyControl.value;

@@ -5,15 +5,15 @@
   "lead_time_days": 14,
   "safety_days": 14,
   "overstock_days": 90,
+  "model": "ARIMA",
+  "forecast_horizon": 90,
+  "retraining_schedule": "Weekly",
+  "confidence_threshold": 85,
+  "theme": "dark",
   "contact_email": "",
   "timezone": "(GMT+08:00) Philippines / Singapore",
   "refresh": "Weekly",
   "notify_low": true,
   "notify_over": true,
-  "notify_weekly": false,
-  "forecast_horizon": 90,
-  "retraining_schedule": "Weekly",
-  "confidence_threshold": 85,
-  "model": "ARIMA",
-  "theme": "light"
+  "notify_weekly": false
 }

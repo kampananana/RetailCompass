@@ -5,7 +5,6 @@ Python, Jinja templates, and CSV files. The forecasting lab compares the copied
 forecasting models at daily, weekly, monthly, quarterly, and yearly horizons.
 The workspace pages add an IMSupport-inspired dashboard, stock-health overview,
 inventory editing, product and sales views, a model registry, and user management.
-The app does not use React or a database.
 ## Run locally on Windows
 
 From PowerShell, with the current directory set to this project folder:
@@ -30,14 +29,14 @@ project and its immediate parent workspace for the bundled data file.
 
 The main application includes these operational pages:
 
-- **Overview:** sales KPIs, an eight-month sales chart, inventory valuation, and
-  stock-health counts with an exception list.
+- **Overview:** sales KPIs, a date-filtered sales trend, current inventory health,
+  and an exception list.
 - **Prediction:** forecast filters for daily, weekly, monthly, and yearly periods;
   model selection; category filtering; an aggregated forecast chart and tables.
-- **Inventory:** CSV-backed item creation and quantity/reorder-level updates,
-  category/status filters, search, and inventory export.
-- **Products and Sales:** product catalogue summaries and monthly sales summaries
-  derived from the same source sales CSV.
+- **Inventory:** confirmation modal for edits, category/status filters, CSV import
+  validation and preview, CSV export, file backups, and safe replacement.
+- **Products:** product records use a stable Product ID shared with inventory.
+- **Sales:** date-filtered daily, weekly, and monthly performance summaries.
 - **Projection:** a CSV-backed model registry, active/paused model controls, and
   saved forecast horizon, retraining preference, confidence-threshold, and
   primary-model settings. The retraining schedule is a saved configuration
@@ -51,10 +50,13 @@ The main application includes these operational pages:
 
 - `data/retail-daily-sales.csv` is the source dataset for sales, products, and
   demand forecasts. The pages aggregate from this file; they do not replace it.
+  Daily dates without recorded sales are treated consistently as zero within
+  the available source date range.
 - `data/inventory_snapshot.csv` stores verified product quantities, reorder
   levels, unit prices, source, and update time. It is not generated from sales
   history. Stock Health remains unavailable until verified inventory records
-  are entered or imported. CSV writes create a backup and use atomic replacement.
+  are entered or imported. Imports are previewed, and CSV writes create a backup
+  and use atomic replacement with a conflict check.
 - `data/models.csv` stores the model registry and active flags.
 - `data/users.csv` stores user details, roles, account status, and hashed
   passwords. It is created from the initial administrator account the first time
