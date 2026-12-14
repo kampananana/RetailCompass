@@ -1,0 +1,8 @@
+<footer class="table-foot">
+  <span>Showing {{ pg.shown }} of {{ pg.total }} {{ noun|default("products") }}</span>
+  <nav class="pager" aria-label="Pagination">
+    {% if pg.prev %}<a href="{{ pg.prev }}">Previous</a>{% else %}<span class="off">Previous</span>{% endif %}
+    {% for l in pg.links %}<a href="{{ l.url }}" class="{{ 'on' if l.active }}">{{ l.n }}</a>{% endfor %}
+    {% if pg.next %}<a href="{{ pg.next }}">Next</a>{% else %}<span class="off">Next</span>{% endif %}
+  </nav>
+</footer>

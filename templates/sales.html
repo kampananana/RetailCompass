@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_charts.html" import line_chart %}
+{% block title %}Sales · RetailCompass{% endblock %}
+{% block content %}
+<header class="page-head"><div><p class="crumb">Operations / Sales</p><h1>Sales performance</h1><p class="sub">Explore recorded sales over time.</p></div><a class="btn btn-dark" href="{{ url_for('export_sales') }}">Export sales CSV</a></header>
+{% if d.error %}<p class="notice" role="alert">{{ d.error }}</p>{% endif %}
+<section class="kpis kpis-4">
+  <article class="card kpi"><p class="kpi-label">Sales in selected range</p><p class="kpi-value">₱{{ "{:,.0f}".format(d.total_revenue) }}</p><p class="kpi-note">{{ d.period_count }} {{ d.frequency }} periods</p></article>
+  <article class="card kpi"><p class="kpi-label">Units sold</p><p class="kpi-value">{{ "{:,}".format(d.total_units) }}</p><p class="kpi-note">Selected date range</p></article>
+  <article class="card kpi"><p class="kpi-label">Latest period sales</p><p class="kpi-value">₱{{ "{:,.0f}".format(d.period_revenue) }}</p><p class="kpi-note">{{ d.period_name }}</p></article>
+  <article class="card kpi"><p class="kpi-label">Sales records</p><p class="kpi-value">{{ "{:,}".format(d.transactions) }}</p><p class="kpi-note">Rows in selected range</p></article>
+</section>
+<section class="card panel sales-performance-panel">
+  <form method="get" class="sales-filter-bar">
+    <div><p class="eyebrow">Revenue trend</p><h2>Sales over time</h2></div>
+    <label>From<input type="date" name="start_date" value="{{ d.start_date }}"></label>
+    <label>To<input type="date" name="end_date" value="{{ d.end_date }}"></label>
+    <label>Interval<select name="frequency"><option value="daily" {{ 'selected' if d.frequency == 'daily' }}>Daily</option><option value="weekly" {{ 'selected' if d.frequency == 'weekly' }}>Weekly</option><option value="monthly" {{ 'selected' if d.frequency == 'monthly' }}>Monthly</option></select></label>
+    <button class="btn btn-dark" type="submit">Apply</button>
+  </form>
+  {{ line_chart(d.chart, "Sales performance line chart with date on the horizontal axis and sales in pesos on the vertical axis", "No sales records match this date range.") }}
+  {% if not d.chart.empty %}<p class="chart-footnote">Days with no recorded sales are treated as zero for daily views. Weekly and monthly values are sums of source sales rows.</p>{% endif %}
+</section>
+<section class="card panel table-card"><div class="panel-head"><div><p class="eyebrow">Sales records</p><h2>Period summary</h2></div></div>
+  <div class="table-wrap"><table class="table"><thead><tr><th>Date / period</th><th>Sales</th></tr></thead><tbody>{% for r in d.rows|reverse %}<tr><td>{{ r.period }}</td><td><strong>{{ r.revenue_text }}</strong></td></tr>{% else %}<tr><td class="empty" colspan="2">No records found.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endblock %}

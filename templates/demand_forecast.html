@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, info %}
+{% from "_charts.html" import line_chart %}
+{% block title %}Prediction · RetailCompass{% endblock %}
+{% block content %}
+<div class="forecast-sticky">
+  <header class="page-head compact-page-head"><div><p class="crumb">Workspace / Prediction</p><h1>Demand forecast</h1></div><a class="btn btn-dark" href="{{ url_for('lab') }}">ForecastLab {{ icon("arrow") }}</a></header>
+  {% if not d.error %}
+  <section class="card panel frequency-panel">
+    <form method="get" class="forecast-filters">
+      <label>Frequency {{ info("How historical sales are grouped before the model predicts future demand: by day, week, month or year.", "left") }}<select name="frequency">{% for value,label in [('daily','Daily'),('weekly','Weekly'),('monthly','Monthly'),('yearly','Yearly')] %}<option value="{{ value }}" {{ 'selected' if d.frequency == value }}>{{ label }}</option>{% endfor %}</select></label>
+      <label>Forecast horizon {{ info("How many future periods to predict. For example, 14 with Daily frequency means the next 14 days.", "left") }}<input name="horizon" type="number" min="1" max="{{ {'daily':60,'weekly':26,'monthly':24,'yearly':10}[d.frequency] }}" value="{{ d.horizon }}"></label>
+      <label>Model {{ info("The forecasting method used to estimate future total demand. If it cannot run for this frequency, a simpler baseline is used and shown as Model used.") }}<select name="model">{% for model in d.active_models %}<option value="{{ model }}" {{ 'selected' if d.selected_model == model }}>{{ model }}</option>{% endfor %}</select></label>
+      <label>Category {{ info("Limits the forecast to the sales of one product category.") }}<select name="category">{% for cat in d.categories %}<option value="{{ cat }}" {{ 'selected' if d.category == cat }}>{{ 'All categories' if cat == 'all' else cat }}</option>{% endfor %}</select></label>
+      <button class="btn btn-dark" type="submit">Apply</button>
+    </form>
+  </section>
+  {% endif %}
+</div>
+{% if d.error %}<p class="notice">{{ d.error }}</p>
+{% elif d.not_enough_data %}
+<section class="card panel insufficient-data-panel"><p class="eyebrow">{{ d.frequency_label }} forecast</p><h2>Not enough data</h2><p>Available history: <strong>{{ d.n_periods }} {{ d.frequency }} periods</strong>. At least {{ d.required_periods }} are needed for the selected horizon.</p>{% if d.frequency == 'yearly' %}<p class="muted">The source CSV currently covers {{ d.history_year_range }}. More annual history is needed before producing a defensible yearly forecast.</p>{% else %}<p class="muted">Reduce the forecast horizon or add more historical sales records.</p>{% endif %}</section>
+{% else %}
+<section class="kpis kpis-3">
+  <article class="card kpi"><p class="kpi-label">Forecasted demand</p><p class="kpi-value">{{ "{:,.0f}".format(d.forecast_total) }}</p><p class="kpi-note">Units over {{ d.horizon_text }}</p></article>
+  <article class="card kpi"><p class="kpi-label">Model used</p><p class="kpi-value kpi-value-text">{{ d.model_used }}</p><p class="kpi-note">Selected model or fallback</p></article>
+  <article class="card kpi"><p class="kpi-label">History through</p><p class="kpi-value kpi-value-text">{{ d.data_through.strftime('%d %b %Y') }}</p><p class="kpi-note">{{ d.n_periods }} historical {{ d.frequency }} periods</p></article>
+</section>
+{% if d.model_failures %}<p class="notice">{{ d.model_failures|length }} model attempt(s) were unavailable. The forecast uses {{ d.model_used }}.</p>{% endif %}
+<section class="card panel forecast-result-panel">
+  <div class="panel-head"><div><p class="eyebrow">Forecast results</p><h2>Demand trend</h2></div><span class="pill pill-neutral">{{ d.frequency_label }}</span></div>
+  {{ line_chart(d.chart, "Line chart of historical units sold followed by forecast units, with periods on the horizontal axis and units sold on the vertical axis") }}
+  <p class="chart-footnote">{{ info("Product-level values are allocated from the total forecast using each product’s recent share of historical units. They are estimates, not independent product-specific forecasts.", "left") }} Product estimates use each product’s recent share of historical units.</p>
+</section>
+<section class="card panel backtest-panel">
+  <div class="panel-head"><div><p class="eyebrow">Prediction check</p><h2>Actual vs predicted {{ info("The model is trained without the latest periods, asked to predict them, and the prediction is compared with what actually happened. It shows how the model has performed on data it had not seen.", "left") }}</h2></div>{% if d.backtest.available %}<span class="pill pill-neutral">Last {{ d.backtest.holdout }} {{ d.unit }} held out</span>{% endif %}</div>
+  {% if d.backtest.available %}
+  <div class="backtest-stats">
+    <div><span>WAPE-based accuracy {{ info("1 minus WAPE. WAPE is total absolute error divided by total actual units, so lower error means higher accuracy. It is not a probability.", "left") }}</span><strong>{% if d.backtest.accuracy is not none %}{{ "%.1f"|format(d.backtest.accuracy * 100) }}%{% else %}—{% endif %}</strong></div>
+    <div><span>WAPE</span><strong>{% if d.backtest.wape is not none %}{{ "%.1f"|format(d.backtest.wape * 100) }}%{% else %}—{% endif %}</strong></div>
+    <div><span>Mean absolute error</span><strong>{{ "{:,.1f}".format(d.backtest.mae) }} units</strong></div>
+  </div>
+  {{ line_chart(d.backtest.chart, "Line chart comparing actual units sold with the model’s predicted units over the held-out periods") }}
+  <details class="backtest-details"><summary>Show period-by-period results</summary>
+    <div class="table-wrap"><table class="table"><thead><tr><th>Period</th><th>Actual</th><th>Predicted</th><th>Difference</th></tr></thead><tbody>{% for r in d.backtest.rows %}<tr><td>{{ r.period }}</td><td>{{ "{:,.1f}".format(r.actual) }}</td><td>{{ "{:,.1f}".format(r.predicted) }}</td><td>{{ "{:+,.1f}".format(r.error) }}</td></tr>{% endfor %}</tbody></table></div>
+  </details>
+  <p class="chart-footnote">Evaluated with {{ d.model_used }} on the same frequency. Shorter intervals such as daily are noisier, so accuracy is usually lower than for monthly.</p>
+  {% else %}<p class="muted">{{ d.backtest.reason or "A prediction check is not available for this selection." }}</p>{% endif %}
+</section>
+<section class="card panel table-card"><div class="panel-head"><div><p class="eyebrow">Time-series output</p><h2>Forecast by {{ d.frequency }}</h2></div></div><div class="table-wrap"><table class="table"><thead><tr><th>Forecast period</th><th>Estimated demand</th></tr></thead><tbody>{% for r in d.forecast_rows %}<tr><td>{{ r.date }}</td><td><strong>{{ "{:,.1f}".format(r.units) }} units</strong></td></tr>{% endfor %}</tbody></table></div></section>
+<section class="card panel table-card"><div class="panel-head"><div><p class="eyebrow">Product allocation</p><h2>Estimated demand by product</h2></div></div><div class="table-wrap"><table class="table"><thead><tr><th>Product</th><th>Category</th><th>Estimated units</th></tr></thead><tbody>{% for r in d.product_rows %}<tr><td><strong>{{ r.name }}</strong></td><td>{{ r.category }}</td><td>{{ "{:,.1f}".format(r.units) }}</td></tr>{% else %}<tr><td class="empty" colspan="3">No products match this category.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endif %}
+{% endblock %}

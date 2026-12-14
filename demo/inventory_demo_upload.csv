@@ -1,0 +1,41 @@
+product_name,category,on_hand,reorder_level,unit_price
+Face Cream,Beauty,0,59,725.34
+Lipstick,Beauty,64,24,552.66
+Perfume,Beauty,25,8,835.14
+Shampoo,Beauty,64,66,712.31
+Sunscreen,Beauty,178,71,970.19
+Comic,Books,532,77,899.61
+Cookbook,Books,230,92,671.49
+Fiction Novel,Books,151,60,597.33
+Self-Help,Books,115,45,802.69
+Textbook,Books,108,42,867.81
+Dress,Clothing,35,37,770.5
+Jacket,Clothing,47,17,715.64
+Jeans,Clothing,64,24,757.84
+Sneakers,Clothing,0,42,670.34
+T-Shirt,Clothing,67,25,844.82
+Headphones,Electronics,147,58,733.13
+Laptop,Electronics,389,55,795.08
+Smartphone,Electronics,86,88,812.61
+Smartwatch,Electronics,42,15,699.86
+Tablet,Electronics,134,53,766.59
+Coffee,Groceries,118,46,786.76
+Cooking Oil,Groceries,244,98,824.9
+Flour,Groceries,174,69,672.03
+Rice 5kg,Groceries,37,13,805.89
+Sugar,Groceries,43,45,902.95
+Curtains,Home & Garden,59,22,802.76
+Cushion,Home & Garden,0,58,837.81
+Lamp,Home & Garden,311,43,674.59
+Plant Pot,Home & Garden,159,63,706.83
+Rug,Home & Garden,168,67,942.53
+Bottle,Sports,101,39,780.53
+Dumbbell,Sports,3,5,642.02
+Helmet,Sports,139,55,915.26
+Running Shoes,Sports,343,139,772.27
+Yoga Mat,Sports,13,5,697.41
+Action Figure,Toys,146,58,861.56
+Board Game,Toys,13,5,682.49
+Doll,Toys,83,32,787.75
+LEGO Set,Toys,89,91,681.47
+Puzzle,Toys,0,32,748.45

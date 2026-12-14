@@ -1,0 +1,17 @@
+{# One line-chart renderer for Overview, Sales and Prediction so every chart looks and behaves the same. #}
+{% macro line_chart(c, aria, empty_text="No data is available for this range.") -%}
+{% if c.empty %}<p class="empty">{{ empty_text }}</p>{% else %}
+<ul class="chart-legend">{% for s in c.series %}<li><i class="legend-line {{ s.cls }}"></i>{{ s.label }}</li>{% endfor %}</ul>
+<div class="line-chart-wrap">
+  <svg class="line-chart" viewBox="0 0 {{ c.width }} {{ c.height }}" role="img" aria-label="{{ aria }}">
+    {% if c.zone %}<rect class="chart-zone" x="{{ c.zone.x }}" y="{{ c.top }}" width="{{ c.zone.width }}" height="{{ c.bottom - c.top }}"/><line class="chart-split" x1="{{ c.zone.x }}" x2="{{ c.zone.x }}" y1="{{ c.top }}" y2="{{ c.bottom }}"/><text class="chart-zone-label" x="{{ c.zone.x + 10 }}" y="{{ c.top + 14 }}">{{ c.zone.label }}</text>{% endif %}
+    {% for tick in c.y_ticks %}<line class="chart-grid" x1="{{ c.left }}" x2="{{ c.right }}" y1="{{ tick.y }}" y2="{{ tick.y }}"/><text class="chart-axis-text" x="{{ c.left - 10 }}" y="{{ tick.y + 4 }}" text-anchor="end">{{ tick.label }}</text>{% endfor %}
+    {% for s in c.series %}{% for line in s.polylines %}<polyline class="chart-line {{ s.cls }}" points="{{ line }}"/>{% endfor %}{% endfor %}
+    {% for s in c.series %}{% for p in s.points %}<circle class="chart-point {{ s.cls }}{{ ' is-dense' if c.dense }}" cx="{{ p.x }}" cy="{{ p.y }}" r="3"><title>{{ s.label }} · {{ p.label }} · {% if c.money %}₱{{ "{:,.2f}".format(p.value) }}{% else %}{{ "{:,.1f}".format(p.value) }} units{% endif %}</title></circle>{% endfor %}{% endfor %}
+    {% for tick in c.x_ticks %}<text class="chart-axis-text" x="{{ tick.x }}" y="{{ c.bottom + 22 }}" text-anchor="middle">{{ tick.label }}</text>{% endfor %}
+    <text class="chart-axis-title" x="{{ (c.left + c.right) / 2 }}" y="{{ c.height - 6 }}" text-anchor="middle">{{ c.x_title }}</text>
+    <text class="chart-axis-title" transform="translate({{ c.y_title_x }} {{ (c.top + c.bottom) / 2 }}) rotate(-90)" text-anchor="middle">{{ c.y_title }}</text>
+  </svg>
+</div>
+{% endif %}
+{%- endmacro %}

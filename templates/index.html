@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% from "_macros.html" import info %}
+{% block title %}Forecast lab · RetailCompass{% endblock %}
+{% block content %}
+<div class="lab">
+<header class="page-head">
+  <div>
+    <p class="crumb">Workspace / Forecast lab</p>
+    <h1>Forecast lab</h1>
+    <p class="sub">Compare models using historical backtesting.</p>
+  </div>
+</header>
+  <details class="help-details"><summary>Data assumption</summary><p>Calendar dates with no sales records are treated as zero sales for daily backtesting. This is a modelling assumption, not proof that the source file recorded every zero-sales day.</p></details>
+
+  {% if error %}
+  {% if "Not enough observations" in error %}
+  <div class="notice" role="alert"><strong>Not enough data.</strong> {{ error }} Add more history or choose a shorter horizon.</div>
+  {% else %}
+  <div class="error" role="alert"><strong>Could not run the test:</strong> {{ error }}</div>
+  {% endif %}
+  {% endif %}
+
+  <section class="card panel">
+    <h2>Backtest settings</h2>
+    <form action="{{ url_for('run') }}" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-grid">
+        <div>
+          <label for="frequency">Forecast frequency {{ info("The interval used to group historical demand before testing model predictions.", "left") }}</label>
+          <select id="frequency" name="frequency">
+            <option value="daily" {% if frequency == "daily" %}selected{% endif %}>Daily (1-60 days)</option>
+            <option value="weekly" {% if frequency == "weekly" %}selected{% endif %}>Weekly (1-12 weeks)</option>
+            <option value="monthly" {% if frequency == "monthly" %}selected{% endif %}>Monthly (1-24 months)</option>
+            <option value="quarterly" {% if frequency == "quarterly" %}selected{% endif %}>Quarterly (1-8 quarters)</option>
+            <option value="yearly" {% if frequency == "yearly" %}selected{% endif %}>Yearly (1-10 years)</option>
+          </select>
+        </div>
+        <div>
+          <label for="mode">Evaluation mode {{ info("Single tests one horizon; sweep compares forecast errors at each lead using the same test origins.", "left") }}</label>
+          <select id="mode" name="mode">
+            <option value="single" {% if mode == "single" %}selected{% endif %}>One chosen horizon</option>
+            <option value="sweep" {% if mode == "sweep" %}selected{% endif %}>Sweep every lead in the range (same origins)</option>
+          </select>
+        </div>
+        <div>
+          <label for="horizon">Chosen horizon {{ info("Number of future periods evaluated at each rolling test origin.", "left") }}</label>
+          <input id="horizon" name="horizon" type="number" min="1"
+                 max="{% if frequency == 'daily' %}60{% elif frequency == 'weekly' %}12{% elif frequency == 'monthly' %}24{% elif frequency == 'quarterly' %}8{% else %}10{% endif %}"
+                 value="{{ horizon or 7 }}" required>
+        </div>
+        <div>
+          <label for="max_origins">Rolling test origins {{ info("How many historical cutoff dates are used to evaluate forecasts.", "left") }}</label>
+          <input id="max_origins" name="max_origins" type="number" min="1" max="60"
+                 value="{{ max_origins or 5 }}" required>
+        </div>
+        <div>
+          <label for="data_file">Optional CSV upload {{ info("Use a separate CSV with date and units_sold columns for an isolated experiment.", "left") }}</label>
+          <input id="data_file" name="data_file" type="file" accept=".csv,text/csv">
+        </div>
+        <div>
+          <button class="btn btn-dark" type="submit">Run available models</button>
+        </div>
+      </div>
+    </form>
+    <details class="help-details"><summary>How rolling backtesting works</summary><p>Each test forecasts from a historical cutoff using only earlier observations. The cutoff then moves forward, and the process repeats. The default source is <code>retail-daily-sales.csv</code>; uploaded test files need <code>date</code> and <code>units_sold</code> columns.</p></details>
+  </section>
+
+  {% if results %}
+  <section class="card panel">
+    <h2>Backtest results</h2>
+    <p class="muted">{{ source_name }} · {{ frequency }} · {{ horizon_description }} · {{ n_periods }} periods · {{ origins|length }} test origins.</p>
+    <details class="help-details"><summary>Read the evaluation method</summary><p>Missing calendar periods filled with zero: {{ missing_filled }}. Scores pool successful origin/lead predictions. They measure historical test error, not a probability that a future forecast will be correct.</p></details>
+    {% if mode == "sweep" %}
+    <p class="footnote">Lead sweep uses the same rolling origins for every lead. The configured maximum horizon determines which origins have enough future actuals.</p>
+    {% endif %}
+    {% if quarter_note %}
+    <p><strong>Quarter view:</strong> the 3-month lead is included as one quarter; a 4-month horizon also reports the fourth month beyond that quarter.</p>
+    {% endif %}
+
+    <h3>Automatic model selection</h3>
+    {% if selection_available %}
+      <details class="help-details"><summary>How model selection works</summary><p>The selector uses the first {{ selection_warmup_count }} origins to establish prior performance. At each later origin, it selects the lowest-WAPE model using only already-observed results, then evaluates that choice on the next origin. The selected model may change between origins.</p></details>
+      <p><strong>Leakage-safe selector holdout:</strong>
+        {{ selection_summary["Forecast points"] }} forecast points,
+        MAE {{ selection_summary["MAE"] }},
+        WAPE {{ selection_summary["WAPE"] }},
+        WAPE-based accuracy {{ selection_summary["WAPE-based accuracy"] }}.
+        This result uses later origins only, not the warm-up origins.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Evaluation origin</th><th>Chosen model</th><th>Prior WAPE used</th><th>Prior origins</th><th>Holdout WAPE</th><th>Holdout WAPE-based accuracy</th><th>Forecast points</th></tr></thead>
+          <tbody>
+          {% for row in selection_rows %}
+            <tr>
+              <td>{{ row["Origin"] }}</td><td>{{ row["Selected model"] }}</td>
+              <td>{{ row["Selection WAPE"] }}</td><td>{{ row["Prior origins used"] }}</td>
+              <td>{{ row["Holdout WAPE"] }}</td>
+              <td>{{ row["Holdout WAPE-based accuracy"] }}</td>
+              <td>{{ row["Holdout points"] }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="notice">{{ selection_reason }}</p>
+    {% endif %}
+    <p class="footnote">Use the later-origin selector holdout to assess automated selection. The all-model comparison is descriptive.</p>
+
+    <h3>Aggregate metrics through the selected horizon</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr>
+          <th>Model</th><th>Points</th><th>Origins</th><th>MAE</th><th>RMSE</th>
+          <th>WAPE</th><th>WAPE-based accuracy</th><th>MAPE</th><th>MAPE-based accuracy</th>
+        </tr></thead>
+        <tbody>
+        {% for row in results %}
+          <tr>
+            <td>{{ row["Model"] }}</td><td>{{ row["Forecast points"] }}</td>
+            <td>{{ row["Successful origins"] }}</td><td>{{ row["MAE"] }}</td>
+            <td>{{ row["RMSE"] }}</td><td>{{ row["WAPE"] }}</td>
+            <td>{{ row["WAPE-based accuracy"] }}</td><td>{{ row["MAPE"] }}</td>
+            <td>{{ row["MAPE-based accuracy"] }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <details class="help-details"><summary>Metric definitions</summary><p>WAPE-based accuracy = 1 − WAPE. MAPE-based accuracy = 1 − MAPE and excludes zero-actual periods. WAPE is volume-weighted; its accuracy complement can be negative when error exceeds 100%.</p></details>
+
+    <h3>Forecasts and error by lead</h3>
+    <img class="lab-chart" src="data:image/png;base64,{{ chart }}" alt="Actual sales compared with model forecasts over the selected horizon, plus WAPE and actual sales by forecast lead">
+    <details class="help-details"><summary>Chart guide</summary><p>The first chart compares forecasts with actual observations at a selected origin. The second shows WAPE by lead across rolling origins.</p></details>
+
+    <details>
+      <summary>Show model metrics for each forecast lead</summary>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Model</th><th>Lead</th><th>Points</th><th>MAE</th><th>WAPE</th><th>WAPE-based accuracy</th><th>MAPE</th></tr></thead>
+          <tbody>
+          {% for row in lead_results %}
+            <tr>
+              <td>{{ row["Model"] }}</td><td>{{ row["Forecast lead"] }}</td>
+              <td>{{ row["Forecast points"] }}</td><td>{{ row["MAE"] }}</td>
+              <td>{{ row["WAPE"] }}</td><td>{{ row["WAPE-based accuracy"] }}</td>
+              <td>{{ row["MAPE"] }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <details>
+      <summary>Show latest origin forecast values</summary>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Date</th><th>Actual</th><th>Naive</th><th>Seasonal Naive</th><th>ARIMA</th><th>SARIMA</th><th>Prophet</th><th>Random Forest</th><th>Croston SBA</th><th>Weekly Profile</th></tr></thead>
+          <tbody>
+          {% for row in latest_rows %}
+            <tr><td>{{ row["Date"] }}</td><td>{{ row["Actual"] }}</td>
+              <td>{{ row.get("Naive", "n/a") }}</td><td>{{ row.get("Seasonal Naive", "n/a") }}</td>
+              <td>{{ row.get("ARIMA", "n/a") }}</td><td>{{ row.get("SARIMA", "n/a") }}</td>
+              <td>{{ row.get("Prophet", "n/a") }}</td><td>{{ row.get("Random Forest", "n/a") }}</td>
+              <td>{{ row.get("Croston SBA", "n/a") }}</td><td>{{ row.get("Weekly Profile", "n/a") }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <div class="downloads">
+      <a href="{{ url_for('download', run_id=run_id, kind='metrics') }}">Download aggregate metrics CSV</a>
+      <a href="{{ url_for('download', run_id=run_id, kind='lead_metrics') }}">Download lead metrics CSV</a>
+      <a href="{{ url_for('download', run_id=run_id, kind='forecasts') }}">Download forecast points CSV</a>
+    </div>
+
+    {% if failures %}
+    <details class="error" open>
+      <summary>Model failures (visible, not silently discarded)</summary>
+      <ul>{% for failure in failures %}<li>{{ failure["model"] }} at {{ failure["origin"] }}: {{ failure["error"] }}</li>{% endfor %}</ul>
+    </details>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <details class="card panel help-details model-details">
+    <summary>Models and assumptions</summary>
+    <p>Naive, Seasonal Naive, ARIMA, SARIMA, Prophet, and lag-feature Random Forest are compared when their data requirements are met. Daily zero-filling may be inappropriate if the CSV omits unrecorded transactions or stock-outs.</p>
+  </details>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const frequencyControl = document.getElementById("frequency");
+  const horizonControl = document.getElementById("horizon");
+  frequencyControl.addEventListener("change", () => {
+    const maximumByFrequency = {
+      daily: 60,
+      weekly: 12,
+      monthly: 24,
+      yearly: 10,
+    };
+    const defaultsByFrequency = {
+      daily: 7,
+      weekly: 4,
+      monthly: 3,
+      yearly: 2,
+    };
+    const selected = frequencyControl.value;
+    horizonControl.max = maximumByFrequency[selected];
+    horizonControl.value = defaultsByFrequency[selected];
+  });
+</script>
+{% endblock %}

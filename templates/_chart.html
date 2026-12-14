@@ -1,0 +1,19 @@
+{% set c = d.chart %}
+<ul class="legend">
+  <li><span class="dot dot-navy"></span>Historical sales</li>
+  <li><span class="dot dot-orange"></span>Forecast</li>
+</ul>
+<svg class="chart" viewBox="0 0 {{ c.width }} {{ c.height }}" role="img" aria-label="Monthly units sold with a 3-month forecast">
+  <text x="8" y="{{ c.top - 14 }}" class="ax-title">UNITS</text>
+  <rect x="{{ c.split_x }}" y="{{ c.top }}" width="{{ c.right - c.split_x }}" height="{{ c.bottom - c.top }}" class="fc-zone"/>
+  {% for t in c.ticks %}
+  <line x1="{{ c.left }}" x2="{{ c.right }}" y1="{{ t.y }}" y2="{{ t.y }}" class="grid"/>
+  <text x="{{ c.left - 10 }}" y="{{ t.y + 4 }}" text-anchor="end" class="ax">{{ t.text }}</text>
+  {% endfor %}
+  <line x1="{{ c.split_x }}" x2="{{ c.split_x }}" y1="{{ c.top }}" y2="{{ c.bottom }}" class="split"/>
+  <text x="{{ c.split_x + 14 }}" y="{{ c.top + 12 }}" class="fc-label">FORECAST</text>
+  <path d="{{ c.hist_path }}" class="line-hist"/>
+  <path d="{{ c.fc_path }}" class="line-fc"/>
+  {% for l in c.labels %}<text x="{{ l.x }}" y="{{ c.height - 8 }}" text-anchor="middle" class="ax">{{ l.text }}</text>{% endfor %}
+</svg>
+<p class="chart-caps"><span>Past sales</span><span>Forecast period · {{ d.model_used }}</span></p>

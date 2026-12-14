@@ -1,0 +1,5 @@
+Frequency,Horizon,Periods,Minimum training periods,Origins run,Status
+daily,7,727,56,12,Completed
+weekly,4,103,52,12,Completed
+monthly,6,24,16,3,Completed
+quarterly,2,8,8,0,Skipped: insufficient history; requires at least 10 periods.

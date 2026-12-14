@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% from "_charts.html" import line_chart %}
+{% block title %}Overview · RetailCompass{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div><p class="crumb">Workspace / Overview</p><h1>Good {{ greeting }}, {{ user.user_first }}</h1><p class="sub">Sales performance and current stock position.</p></div>
+  <div class="head-actions"><span class="pill pill-neutral">Sales through {{ d.data_through.strftime('%d %b %Y') }}</span>{% if d.inventory_available %}<span class="pill pill-green">Inventory connected</span>{% else %}<span class="pill pill-orange">Inventory data unavailable</span>{% endif %}</div>
+</header>
+
+<section class="kpis kpis-4">
+  <article class="card kpi"><p class="kpi-label">Recorded inventory value</p>{% if d.inventory_available and d.inventory_value is not none %}<p class="kpi-value">₱{{ "{:,.0f}".format(d.inventory_value) }}</p><p class="kpi-note">Based on recorded stock quantities</p>{% else %}<p class="kpi-value kpi-value-text kpi-unavailable">Unavailable</p><p class="kpi-note">No inventory records yet</p>{% endif %}</article>
+  <article class="card kpi"><p class="kpi-label">Products</p><p class="kpi-value">{{ "{:,}".format(d.n_products) }}</p><p class="kpi-note">Unique product records</p></article>
+  <article class="card kpi"><p class="kpi-label">{{ d.month_name }} sales</p><p class="kpi-value">₱{{ "{:,.0f}".format(d.month_revenue) }}</p><p class="kpi-note"><span class="{{ 'metric-up' if d.revenue_change >= 0 else 'metric-down' }}">{{ "%+.1f"|format(d.revenue_change) }}%</span> vs. previous month</p></article>
+  <article class="card kpi"><p class="kpi-label">Items needing attention</p>{% if d.inventory_available %}<p class="kpi-value">{{ d.n_attention }}</p><p class="kpi-note">Low or out of stock</p>{% else %}<p class="kpi-value kpi-value-text kpi-unavailable">Unavailable</p><p class="kpi-note">Requires inventory records</p>{% endif %}</article>
+</section>
+
+<section class="grid-main dashboard-main">
+  <article class="card panel sales-overview-panel">
+    <div class="panel-head"><div><p class="eyebrow">Performance</p><h2>Sales overview</h2></div><a class="btn btn-soft" href="{{ url_for('sales', start_date=d.chart_start, end_date=d.chart_end, frequency='daily') }}">View sales {{ icon("arrow") }}</a></div>
+    <form method="get" class="chart-date-filter">
+      <label>From<input type="date" name="start_date" value="{{ d.chart_start }}"></label>
+      <label>To<input type="date" name="end_date" value="{{ d.chart_end }}"></label>
+      <button class="btn btn-soft" type="submit">Update</button>
+    </form>
+    {{ line_chart(d.chart, "Sales chart with dates on the horizontal axis and sales revenue in pesos on the vertical axis", "No sales records are available for this date range.") }}
+    {% if not d.chart.empty %}<p class="chart-footnote">{{ d.chart_transactions }} sales records · Days without recorded sales are shown as zero.</p>{% endif %}
+  </article>
+
+  <article class="card panel stock-health-panel">
+    <div class="panel-head"><div><p class="eyebrow">Current inventory</p><h2>Stock health</h2></div><a class="text-link" href="{{ url_for('inventory') }}">Manage {{ icon("arrow") }}</a></div>
+    {% if d.inventory_available %}
+    <div class="health-overview">
+      <div class="health-ring" style="--health: {{ d.healthy_pct }}"><span>{{ d.healthy_pct }}<small>%</small></span></div>
+      <div><strong>Recorded stock health</strong><p>{{ d.n_stocked }} of {{ d.n_total }} products have stock quantities</p><small>Share of recorded products that are in stock. This is a current snapshot, not a trend.</small></div>
+    </div>
+    <ul class="health-list">
+      <li><span><i class="dot green"></i> In stock</span><strong>{{ d.n_healthy }}</strong></li>
+      <li><span><i class="dot amber"></i> Low stock</span><strong>{{ d.n_low }}</strong></li>
+      <li><span><i class="dot red"></i> Out of stock</span><strong>{{ d.n_out }}</strong></li>
+      <li><span><i class="dot violet"></i> Overstock</span><strong>{{ d.n_over }}</strong></li>
+      <li><span><i class="dot gray"></i> No stock data</span><strong>{{ d.n_no_data }}</strong></li>
+    </ul>
+    {% else %}
+    <div class="health-overview is-unavailable">
+      <div class="health-ring is-empty"><span>—</span></div>
+      <div><strong>Inventory information unavailable</strong><p>Sales are analysed from the sales dataset. Stock Health needs a separate inventory file with recorded quantities.</p></div>
+    </div>
+    <a class="btn btn-dark health-cta" href="{{ url_for('inventory') }}#import">Import inventory CSV {{ icon("arrow") }}</a>
+    {% endif %}
+  </article>
+</section>
+
+<section class="card panel table-card">
+  <div class="panel-head"><div><p class="eyebrow">Current inventory</p><h2>Items needing attention</h2></div><a class="btn btn-soft" href="{{ url_for('inventory') }}">View inventory {{ icon("arrow") }}</a></div>
+  <div class="table-wrap"><table class="table"><thead><tr><th>Product ID</th><th>Product</th><th>Category</th><th>Quantity</th><th>Status</th></tr></thead>
+    <tbody>{% if not d.inventory_available %}<tr><td class="empty" colspan="5">Inventory information is unavailable. <a class="link-inline" href="{{ url_for('inventory') }}#import">Import an inventory CSV</a> to see low-stock and out-of-stock items.</td></tr>{% endif %}{% for r in d.attention_rows %}<tr><td>{{ r.sku }}</td><td><strong>{{ r.name }}</strong></td><td>{{ r.category }}</td><td>{{ r.on_hand }}</td><td><span class="chip chip-{{ 'low' if r.status in ['Out of stock','Low stock'] else 'soon' }}">{{ r.status }}</span></td></tr>{% else %}{% if d.inventory_available %}<tr><td class="empty" colspan="5">No recorded low-stock or out-of-stock items.</td></tr>{% endif %}{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

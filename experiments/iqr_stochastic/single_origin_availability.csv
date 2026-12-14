@@ -1,0 +1,5 @@
+Frequency,Horizon,Periods,Minimum training periods,Training periods,Origin date,Test start,Test end,Origins run,Status
+daily,7,727,56,720,2024-12-24,2024-12-25,2024-12-31,1,Completed at latest cutoff.
+weekly,4,103,52,99,2024-11-25,2024-12-02,2024-12-23,1,Completed at latest cutoff.
+monthly,6,24,16,18,2024-06-01,2024-07-01,2024-12-01,1,Completed at latest cutoff.
+quarterly,1,8,8,7,2024-07-01,2024-10-01,2024-10-01,1,"Quarterly run uses 7 training quarters, one below the lab minimum of 8; SARIMA emitted short-seasonal-history estimation warnings."

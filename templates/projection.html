@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Projection · RetailCompass{% endblock %}
+{% block content %}
+<header class="page-head"><div><p class="crumb">Administration / Projection</p><h1>Projection</h1><p class="sub">Configure prediction models, schedules, and forecasting behavior.</p></div><span class="pill {{ 'pill-green' if d.system_healthy else 'pill-red' }}">{{ 'System healthy' if d.system_healthy else 'No active model' }}</span></header>
+{% if saved == 'configuration' %}<p class="notice notice-ok">Model configuration saved.</p>{% elif saved == 'model' %}<p class="notice notice-ok">Model status updated.</p>{% elif saved == 'model-added' %}<p class="notice notice-ok">Model added to the registry.</p>{% endif %}
+{% for error in errors %}<p class="notice" role="alert">{{ error }}</p>{% endfor %}
+<section class="card panel model-settings-panel">
+  <div class="panel-head"><div><p class="eyebrow">Prediction engine</p><h2>Model configuration</h2></div><span class="chip chip-ok">{{ d.active_count }} active model(s)</span></div>
+  <form method="post" action="{{ url_for('projection_configure') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="model-controls">
+      <label>Forecast horizon<select name="forecast_horizon">{% for h in [30,60,90,180] %}<option value="{{ h }}" {{ 'selected' if d.s.forecast_horizon|int == h }}>{{ h }} days</option>{% endfor %}</select></label>
+      <label>Retraining schedule<select name="retraining_schedule">{% for v in ['Daily','Weekly','Monthly'] %}<option value="{{ v }}" {{ 'selected' if d.s.retraining_schedule == v }}>{{ v }}</option>{% endfor %}</select></label>
+      <label>Confidence threshold<select name="confidence_threshold">{% for v in [80,85,90] %}<option value="{{ v }}" {{ 'selected' if d.s.confidence_threshold|int == v }}>{{ v }}%</option>{% endfor %}</select></label>
+      <label>Primary model<select name="model">{% for model in d.models if model.active %}<option value="{{ model.model_key }}" {{ 'selected' if d.selected_model == model.model_key }}>{{ model.name }}</option>{% endfor %}</select></label>
+    </div>
+    <div class="form-actions"><p class="muted">Forecasts use active models and fall back to a baseline when the selected model cannot run for a frequency. The confidence threshold is saved as a configuration preference; this version does not calculate calibrated prediction intervals.</p><button class="btn btn-dark" type="submit">Save configuration</button></div>
+  </form>
+</section>
+
+<section class="card panel model-list-panel">
+  <div class="panel-head"><div><p class="eyebrow">Model registry</p><h2>Prediction models</h2><p class="muted">Enable or pause the forecasting algorithms available to the app.</p></div></div>
+  <div class="model-list-table">{% for model in d.models %}
+    <div class="model-registry-row"><span class="model-icon">{{ icon('forecast') }}</span><div class="model-name"><strong>{{ model.name }}</strong><small>{{ model.type }} · {{ model.model_key }}</small></div><div class="model-accuracy"><small>Validation</small><strong>Not evaluated</strong></div><form method="post" action="{{ url_for('projection_toggle_model') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="model_key" value="{{ model.model_key }}"><button class="model-toggle {{ 'is-on' if model.active else '' }}" type="submit"><i></i>{{ 'Active' if model.active else 'Paused' }}</button></form></div>
+  {% endfor %}</div>
+  <div class="model-footnote">Model validation scores are not inserted as sample accuracy percentages. Run the Forecast Lab to compare models using the selected historical frequency and holdout settings.</div>
+</section>
+
+<section class="card panel add-model-panel"><div class="panel-head"><div><p class="eyebrow">Model registry</p><h2>Add model</h2><p class="muted">Only forecasting methods already implemented in HorizonLab can be registered.</p></div></div>
+  {% if d.available_models %}<form method="post" action="{{ url_for('projection_add_model') }}" class="fields"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Model algorithm<select name="model_key" required>{% for value,label in d.available_models %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label><label>Display name<input name="name" placeholder="Optional custom label"></label><div class="field-submit"><button class="btn btn-dark" type="submit">+ Add model</button></div></form>{% else %}<p class="muted">All supported algorithms are already in the model registry.</p>{% endif %}
+</section>
+{% endblock %}

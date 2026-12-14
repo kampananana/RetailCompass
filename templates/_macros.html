@@ -1,0 +1,59 @@
+
+{# Small inline icon set (24x24, stroke-based). #}
+{% macro icon(name) -%}
+<svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {%- if name == "overview" -%}
+    <rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>
+  {%- elif name == "forecast" -%}
+    <path d="M4 4v16h16"/><path d="M8 15l3.5-4 3 2.5L19 8"/>
+  {%- elif name == "lab" -%}
+    <path d="M9 3h6M10 3v6.2L4.8 18a2 2 0 001.7 3h11a2 2 0 001.7-3L14 9.2V3"/><path d="M7.5 14h9"/>
+  {%- elif name == "logout" -%}
+    <path d="M9 4H5.5A1.5 1.5 0 004 5.5v13A1.5 1.5 0 005.5 20H9"/><path d="M16 8l4 4-4 4M20 12H9"/>
+  {%- elif name == "inventory" -%}
+    <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>
+  {%- elif name == "products" -%}
+    <path d="M4 7h16l-1.5 13h-13L4 7z"/>
+    <path d="M9 7V5a3 3 0 016 0v2"/>
+  {%- elif name == "alerts" -%}
+    <path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15L6 16z"/><path d="M10 21h4"/>
+  {%- elif name == "settings" -%}
+    <circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>
+  {%- elif name == "sales" -%}
+    <path d="M4 19V5M4 19h16"/><rect x="7" y="11" width="2.5" height="6" rx=".5"/><rect x="12" y="7" width="2.5" height="10" rx=".5"/><rect x="17" y="4" width="2.5" height="13" rx=".5"/>
+  {%- elif name == "projection" -%}
+    <path d="M4 19V5M4 19h16M7 15l4-4 3 2 5-7"/><path d="M15 6h4v4"/>
+  {%- elif name == "users" -%}
+    <circle cx="9" cy="8" r="3"/><path d="M3 20v-1.5A4.5 4.5 0 017.5 14h3a4.5 4.5 0 014.5 4.5V20M16 5.5a3 3 0 010 5.8M18 14.5a4 4 0 013 3.9V20"/>
+  {%- elif name == "download" -%}
+    <path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/>
+  {%- elif name == "chevron" -%}
+    <path d="M6 9l6 6 6-6"/>
+  {%- elif name == "arrow" -%}
+    <path d="M5 12h14M13 6l6 6-6 6"/>
+  {%- elif name == "trend" -%}
+    <path d="M7 17L17 7M9 7h8v8"/>
+  {%- elif name == "alert" -%}
+    <path d="M12 8v5M12 16.5v.01"/>
+  {%- endif -%}
+</svg>
+{%- endmacro %}
+
+
+{# Filter dropdown inside a GET form. #}
+{% macro select(name, options, current, label="Filter") -%}
+<label class="select">
+  <select name="{{ name }}" aria-label="{{ label }}" onchange="this.form.submit()">
+    {%- for value, text in options %}
+    <option value="{{ value }}" {{ 'selected' if value == current }}>{{ text }}</option>
+    {%- endfor %}
+  </select>
+  {{ icon("chevron") }}
+</label>
+{%- endmacro %}
+
+
+{# Accessible information icon with a real tooltip (hover, keyboard focus, touch). #}
+{% macro info(text, align="center") -%}
+<span class="info-tip tip-{{ align }}" tabindex="0" role="note" aria-label="{{ text }}" data-tip="{{ text }}" onclick="event.preventDefault()">i</span>
+{%- endmacro %}
