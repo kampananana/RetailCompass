@@ -1,4 +1,0 @@
-name,model_key,type,active,created_at
-Demand Forecast v3,ARIMA,Autoregressive time series,True,System default
-Seasonal Naive,Seasonal Naive,Seasonal baseline,True,System default
-Naive Baseline,Naive,Last-period baseline,True,System default
