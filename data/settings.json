@@ -9,7 +9,7 @@
   "forecast_horizon": 90,
   "retraining_schedule": "Weekly",
   "confidence_threshold": 85,
-  "theme": "dark",
+  "theme": "light",
   "contact_email": "",
   "timezone": "(GMT+08:00) Philippines / Singapore",
   "refresh": "Weekly",

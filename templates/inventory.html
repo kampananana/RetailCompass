@@ -2,79 +2,51 @@
 {% from "_macros.html" import icon %}
 {% block title %}Inventory · RetailCompass{% endblock %}
 {% block content %}
-<header class="page-head"><div><p class="crumb">Operations / Inventory</p><h1>Inventory</h1><p class="sub">Review stock and maintain verified quantities.</p></div><div class="head-actions"><button class="btn btn-dark" type="button" onclick="openStockDialog('add')">+ Add item</button><a class="btn btn-soft" href="{{ url_for('export_inventory') }}">{{ icon("download") }} Export CSV</a></div></header>
-{% if saved == 'added' %}<p class="notice notice-ok">Inventory item added.</p>{% elif saved == 'updated' %}<p class="notice notice-ok">Inventory updated.</p>{% elif saved == 'imported' %}<p class="notice notice-ok">CSV inventory changes saved.</p>{% endif %}
+<header class="page-head"><div><p class="crumb">Operations / Inventory</p><h1>Inventory</h1><p class="sub">Manage item quantities and review stock health.</p></div><div class="head-actions"><form method="post" action="{{ url_for('inventory_undo') }}" onsubmit="return confirm('Undo the most recent inventory change?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-soft" type="submit" {{ "disabled" if not d.undo_available }} title="{{ 'Undo the most recent inventory change' if d.undo_available else 'No inventory change to undo' }}">{{ icon("undo") }} Undo last change</button></form><a class="btn btn-dark" href="#add-item">+ Add item</a><a class="btn btn-soft" href="{{ url_for('export_inventory') }}">{{ icon("download") }} Export CSV</a></div></header>
+{% if saved == 'added' %}<p class="notice notice-ok">Inventory item added successfully.</p>{% elif saved == 'updated' %}<p class="notice notice-ok">Inventory quantity updated successfully.</p>{% elif saved == 'undone' %}<p class="notice notice-ok">The previous inventory change was undone.</p>{% endif %}
 {% for error in errors %}<p class="notice" role="alert">{{ error }}</p>{% endfor %}
+{% if d.is_sample %}<p class="demo-disclaimer inventory-demo-banner"><strong>DEMO DATA</strong> · Synthetic inventory quantities and reorder levels for presentation only. These values are not part of the original sales dataset and are not actual store stock.</p>{% endif %}
 <section class="kpis kpis-4">
-  <article class="card kpi"><p class="kpi-label">Products</p><p class="kpi-value">{{ d.n_total }}</p></article>
-  <article class="card kpi"><p class="kpi-label">In stock</p><p class="kpi-value">{{ d.n_healthy }}</p></article>
-  <article class="card kpi"><p class="kpi-label">Low stock</p><p class="kpi-value">{{ d.n_low }}</p></article>
-  <article class="card kpi"><p class="kpi-label">Out of stock</p><p class="kpi-value">{{ d.n_out }}</p></article>
+  <article class="card kpi"><p class="kpi-label">Total items</p><p class="kpi-value">{{ d.n_total }}</p><p class="kpi-note">Products across the catalog</p></article>
+  <article class="card kpi"><p class="kpi-label">In stock</p><p class="kpi-value">{{ d.n_healthy }}</p><p class="kpi-note">{{ d.healthy_pct }}% of quantity records</p></article>
+  <article class="card kpi"><p class="kpi-label">Low / reorder soon</p><p class="kpi-value">{{ d.n_low + d.n_soon }}</p><p class="kpi-note">Review replenishment levels</p></article>
+  <article class="card kpi"><p class="kpi-label">Out of stock</p><p class="kpi-value">{{ d.n_out }}</p><p class="kpi-note">No units currently recorded</p></article>
 </section>
 <section class="card panel table-card">
-  <form method="get" class="panel-head inventory-toolbar"><div><p class="eyebrow">Stock control</p><h2>Inventory records</h2></div><div class="head-actions"><input class="search" name="q" value="{{ d.q }}" placeholder="Search Product ID or name"><select class="filter-select" name="category">{% for cat in d.categories %}<option value="{{ cat }}" {{ 'selected' if d.category == cat }}>{{ 'All categories' if cat == 'all' else cat }}</option>{% endfor %}</select><select class="filter-select" name="status">{% for status in d.statuses %}<option value="{{ status }}" {{ 'selected' if d.status == status }}>{{ 'All statuses' if status == 'all' else status }}</option>{% endfor %}</select><button class="btn btn-soft" type="submit">Filter</button></div></form>
-  <div class="table-wrap"><table class="table inventory-table"><thead><tr><th>Product ID</th><th>Product</th><th>Category</th><th>Quantity</th><th>Reorder level</th><th>Stock health</th><th>Source</th><th></th></tr></thead><tbody>
-    {% for r in d.rows %}<tr><td><code>{{ r.sku }}</code></td><td><strong>{{ r.name }}</strong></td><td>{{ r.category }}</td><td>{{ r.on_hand if r.on_hand != '' else '—' }}</td><td>{{ r.reorder_level if r.reorder_level != '' else '—' }}</td><td><span class="chip chip-{{ r.status_class }}">{{ r.status }}</span></td><td><span class="source-label">{{ r.source }}</span></td><td><button class="btn btn-line btn-small" type="button" onclick="openStockDialog('edit', this)" data-sku="{{ r.sku }}" data-name="{{ r.name }}" data-category="{{ r.category }}" data-on-hand="{{ r.on_hand }}" data-reorder="{{ r.reorder_level }}" data-price="{{ r.unit_price_value }}">Edit</button></td></tr>
-    {% else %}<tr><td class="empty" colspan="8">No inventory records match.</td></tr>{% endfor %}
-  </tbody></table></div>
-  <div class="table-foot"><span>{{ d.total_rows }} records</span><span>Quantity ≤ reorder level = Low stock · 0 = Out of stock</span></div>
+  <form method="get" class="panel-head inventory-toolbar"><div><p class="eyebrow">Stock control</p><h2>Inventory overview</h2><p class="muted">Search records and update verified quantities.</p></div><div class="head-actions"><input class="search" name="q" value="{{ d.q }}" placeholder="Search SKU or product"><select class="filter-select" name="category" onchange="this.form.submit()">{% for cat in d.categories %}<option value="{{ cat }}" {{ 'selected' if d.category == cat }}>{{ 'All categories' if cat == 'all' else cat }}</option>{% endfor %}</select><select class="filter-select" name="status" onchange="this.form.submit()">{% for status in d.statuses %}<option value="{{ status }}" {{ 'selected' if d.status == status }}>{{ 'All statuses' if status == 'all' else status }}</option>{% endfor %}</select><button class="btn btn-soft" type="submit">Filter</button></div></form>
+  <div class="table-wrap"><table class="table inventory-table"><thead><tr><th>SKU</th><th>Product</th><th>Category</th><th>Quantity</th><th>Reorder at</th><th>Status</th><th>Source</th><th>Action</th></tr></thead><tbody>
+    {% for r in d.rows %}<tr><td>{{ r.sku }}</td><td><strong>{{ r.name }}</strong></td><td>{{ r.category }}</td>
+      <td>{{ r.on_hand if r.on_hand != '' else '—' }}</td><td>{{ r.reorder_level if r.reorder_level != '' else '—' }}</td>
+      <td><span class="chip chip-{{ r.status_class }}">{{ r.status }}</span></td><td><span class="source-label">{{ r.source }}</span></td><td><button type="button" class="btn btn-line edit-stock" data-sku="{{ r.sku }}" data-name="{{ r.name }}" data-category="{{ r.category }}" data-price="{{ r.unit_price }}" data-quantity="{{ r.on_hand }}" data-reorder="{{ r.reorder_level }}">Edit</button></td></tr>
+    {% else %}<tr><td class="empty" colspan="8">No inventory items match these filters.</td></tr>{% endfor %}
+  </tbody></table></div><div class="table-foot"><span>Showing {{ d.total_rows }} matching items</span><span>Changes are saved to the inventory CSV; a .bak backup is kept</span></div>
 </section>
-
-<section class="card panel csv-import-panel">
-  <div class="panel-head"><div><p class="eyebrow">CSV workflow</p><h2>Import inventory</h2></div><span class="pill pill-neutral">Preview before saving</span></div>
-  <form method="post" action="{{ url_for('inventory_import_preview') }}" enctype="multipart/form-data" class="csv-import-form">
+<dialog class="stock-dialog" id="edit-stock-dialog"><form method="post" action="{{ url_for('inventory_update') }}" class="fields stock-dialog-form"><div class="dialog-heading"><div><p class="eyebrow">Inventory update</p><h2>Edit stock record</h2><p class="muted" id="edit-product-name"></p></div><button type="button" class="dialog-close" aria-label="Close">×</button></div><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="sku" id="edit-sku"><input type="hidden" name="product_name" id="edit-name"><input type="hidden" name="category" id="edit-category"><input type="hidden" name="unit_price" id="edit-price"><label>Quantity<input type="number" min="0" name="on_hand" id="edit-quantity" required></label><label>Reorder level<input type="number" min="0" name="reorder_level" id="edit-reorder" required></label><div class="field-submit"><button class="btn btn-dark" type="submit">Confirm and save</button></div></form></dialog>
+<section class="card panel add-item-panel" id="add-item">
+  <div class="panel-head"><div><p class="eyebrow">Inventory entry</p><h2>Add item</h2><p class="muted">New inventory items are stored in the local CSV file.</p></div></div>
+  <form method="post" action="{{ url_for('inventory_add') }}" class="fields add-item-fields">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <label class="file-label">Choose inventory CSV<input type="file" name="inventory_file" accept=".csv,text/csv" required></label>
-    <button class="btn btn-dark" type="submit">Validate and preview</button>
+    <label>Product name<input name="product_name" placeholder="e.g. Thermal label rolls" required></label>
+    <label>Category<input name="category" list="inventory-categories" placeholder="e.g. Supplies" required><datalist id="inventory-categories">{% for cat in d.categories if cat != 'all' %}<option value="{{ cat }}">{% endfor %}</datalist></label>
+    <label>Opening quantity<input name="on_hand" type="number" min="0" value="0" required></label>
+    <label>Reorder level<input name="reorder_level" type="number" min="0" value="5" required></label>
+    <label>Unit price<input name="unit_price" type="number" min="0" step="0.01" value="0.00" required></label>
+    <div class="field-submit"><button class="btn btn-dark" type="submit">Save item</button></div>
   </form>
-  <p class="muted csv-help">Required columns: <code>sku</code>, <code>product_name</code>, <code>category</code>, <code>on_hand</code>, <code>reorder_level</code>. <code>unit_price</code> is optional. Product ID must match the Product name and Category.</p>
-  {% if preview %}
-  <div class="import-preview">
-    <h3>Import preview</h3>
-    <div class="preview-stats"><span><strong>{{ preview.summary.rows }}</strong> rows</span><span><strong>{{ preview.summary.added }}</strong> new</span><span><strong>{{ preview.summary.updated }}</strong> updates</span></div>
-    <div class="table-wrap"><table class="table"><thead><tr><th>Product ID</th><th>Product</th><th>Category</th><th>Quantity</th><th>Reorder</th></tr></thead><tbody>{% for r in preview.rows %}<tr><td>{{ r.sku }}</td><td>{{ r.product_name }}</td><td>{{ r.category }}</td><td>{{ r.on_hand }}</td><td>{{ r.reorder_level }}</td></tr>{% endfor %}</tbody></table></div>
-    <p class="muted">Showing up to 12 rows. Existing records with matching Product IDs will be updated; unrelated inventory records will be kept.</p>
-    <form method="post" action="{{ url_for('inventory_import_apply') }}" class="import-confirm-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="preview_token" value="{{ preview.token }}"><button class="btn btn-dark" type="submit" onclick="return confirm('Apply these inventory changes? A backup will be kept.')">Confirm import</button></form>
-  </div>
-  {% endif %}
 </section>
-
-<dialog id="stockDialog" class="stock-dialog">
-  <form method="post" id="stockForm" action="{{ url_for('inventory_add') }}">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <input type="hidden" id="stockSku" name="sku" value="">
-    <div class="dialog-head"><div><p class="eyebrow" id="dialogEyebrow">Inventory record</p><h2 id="dialogTitle">Add item</h2></div><button class="dialog-close" type="button" onclick="document.getElementById('stockDialog').close()" aria-label="Close">×</button></div>
-    <div class="dialog-fields">
-      <label>Product name<input id="stockName" name="product_name" required></label>
-      <label>Category<input id="stockCategory" name="category" list="inventoryCategoryList" required></label>
-      <label>Quantity<input id="stockQuantity" name="on_hand" type="number" min="0" step="1" required></label>
-      <label>Reorder level<input id="stockReorder" name="reorder_level" type="number" min="0" step="1" required></label>
-      <label>Unit price<input id="stockPrice" name="unit_price" type="number" min="0" step="0.01" value="0" required></label>
-    </div>
-    <datalist id="inventoryCategoryList">{% for cat in d.categories if cat != 'all' %}<option value="{{ cat }}">{% endfor %}</datalist>
-    <p class="dialog-note">Changes are saved to the inventory CSV after confirmation. A backup copy is retained.</p>
-    <div class="dialog-actions"><button class="btn btn-soft" type="button" onclick="document.getElementById('stockDialog').close()">Cancel</button><button class="btn btn-dark" type="submit" onclick="return confirm('Save these inventory changes?')">Save changes</button></div>
-  </form>
-</dialog>
 {% endblock %}
-{% block scripts %}
-<script>
-function openStockDialog(mode, button) {
-  const dialog = document.getElementById('stockDialog');
-  const form = document.getElementById('stockForm');
-  const editing = mode === 'edit' && button;
-  form.action = editing ? "{{ url_for('inventory_update') }}" : "{{ url_for('inventory_add') }}";
-  document.getElementById('dialogTitle').textContent = editing ? 'Edit inventory' : 'Add inventory item';
-  document.getElementById('dialogEyebrow').textContent = editing ? 'Update stock record' : 'New stock record';
-  document.getElementById('stockSku').value = editing ? button.dataset.sku : '';
-  document.getElementById('stockName').value = editing ? button.dataset.name : '';
-  document.getElementById('stockCategory').value = editing ? button.dataset.category : '';
-  document.getElementById('stockQuantity').value = editing ? button.dataset.onHand : '';
-  document.getElementById('stockReorder').value = editing ? button.dataset.reorder : '';
-  document.getElementById('stockPrice').value = editing ? button.dataset.price : '0';
-  document.getElementById('stockName').readOnly = !!editing;
-  document.getElementById('stockCategory').readOnly = !!editing;
+
+{% block scripts %}<script>
+document.querySelectorAll('.edit-stock').forEach(button => button.addEventListener('click', () => {
+  const dialog = document.getElementById('edit-stock-dialog');
+  document.getElementById('edit-sku').value = button.dataset.sku;
+  document.getElementById('edit-name').value = button.dataset.name;
+  document.getElementById('edit-category').value = button.dataset.category;
+  document.getElementById('edit-price').value = button.dataset.price;
+  document.getElementById('edit-quantity').value = button.dataset.quantity;
+  document.getElementById('edit-reorder').value = button.dataset.reorder;
+  document.getElementById('edit-product-name').textContent = button.dataset.name;
   dialog.showModal();
-}
-</script>
-{% endblock %}
+}));
+document.querySelector('.dialog-close')?.addEventListener('click', () => document.getElementById('edit-stock-dialog').close());
+</script>{% endblock %}

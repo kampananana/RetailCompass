@@ -2,37 +2,63 @@
 {% from "_macros.html" import icon %}
 {% block title %}Prediction · RetailCompass{% endblock %}
 {% block content %}
+{% if d.error %}<header class="page-head"><div><p class="crumb">Workspace / Prediction</p><h1>Demand forecast</h1></div></header><p class="notice">{{ d.error }}</p>{% else %}
 <div class="forecast-sticky">
-  <header class="page-head compact-page-head"><div><p class="crumb">Workspace / Prediction</p><h1>Demand forecast</h1></div><a class="btn btn-dark" href="{{ url_for('lab') }}">ForecastLab {{ icon("arrow") }}</a></header>
-  {% if not d.error %}
-  <section class="card panel frequency-panel">
-    <form method="get" class="forecast-filters">
-      <label>Frequency <span class="info-tip" title="How historical sales are grouped before the model predicts future demand.">ⓘ</span><select name="frequency">{% for value,label in [('daily','Daily'),('weekly','Weekly'),('monthly','Monthly'),('yearly','Yearly')] %}<option value="{{ value }}" {{ 'selected' if d.frequency == value }}>{{ label }}</option>{% endfor %}</select></label>
-      <label>Forecast horizon <span class="info-tip" title="The number of future periods to predict. For example, 14 daily periods means the next 14 days.">ⓘ</span><input name="horizon" type="number" min="1" max="{{ {'daily':60,'weekly':26,'monthly':24,'yearly':10}[d.frequency] }}" value="{{ d.horizon }}"></label>
-      <label>Model <span class="info-tip" title="The forecasting algorithm used to estimate future total demand.">ⓘ</span><select name="model">{% for model in d.active_models %}<option value="{{ model }}" {{ 'selected' if d.selected_model == model }}>{{ model }}</option>{% endfor %}</select></label>
-      <label>Category<select name="category">{% for cat in d.categories %}<option value="{{ cat }}" {{ 'selected' if d.category == cat }}>{{ 'All categories' if cat == 'all' else cat }}</option>{% endfor %}</select></label>
-      <button class="btn btn-dark" type="submit">Apply</button>
-    </form>
-  </section>
-  {% endif %}
+<header class="page-head">
+  <div><p class="crumb">Workspace / Prediction</p><h1>Demand forecast</h1><p class="sub">Explore projected demand at daily, weekly, monthly, or yearly intervals.</p></div>
+  <div class="head-actions"><a class="btn btn-dark" href="{{ url_for('lab') }}">Open forecast lab {{ icon("arrow") }}</a></div>
+</header>
+<section class="card panel frequency-panel">
+  <form method="get" class="forecast-filters">
+    <label><span class="filter-label">Frequency <span class="help-tip" tabindex="0" title="Groups historical sales into daily, weekly, monthly, or yearly periods." aria-label="Groups historical sales into daily, weekly, monthly, or yearly periods.">i</span></span><select name="frequency" onchange="this.form.submit()">{% for value,label in [('daily','Daily'),('weekly','Weekly'),('monthly','Monthly'),('yearly','Yearly')] %}<option value="{{ value }}" {{ 'selected' if d.frequency == value }}>{{ label }}</option>{% endfor %}</select></label>
+    <label><span class="filter-label">Forecast Horizon <span class="help-tip" tabindex="0" title="How many future periods the model will estimate." aria-label="How many future periods the model will estimate.">i</span></span><input name="horizon" type="number" min="1" max="{{ {'daily':60,'weekly':26,'monthly':24,'yearly':10}[d.frequency] }}" value="{{ d.horizon }}"></label>
+    <label><span class="filter-label">Prediction Model <span class="help-tip" tabindex="0" title="The forecasting algorithm used to generate the estimate." aria-label="The forecasting algorithm used to generate the estimate.">i</span></span><select name="model">{% for model in d.active_models %}<option value="{{ model }}" {{ 'selected' if d.selected_model == model }}>{{ model }}</option>{% endfor %}</select></label>
+    <label><span class="filter-label">Product Category <span class="help-tip" tabindex="0" title="Limits product allocation to the selected category." aria-label="Limits product allocation to the selected category.">i</span></span><select name="category" onchange="this.form.submit()">{% for cat in d.categories %}<option value="{{ cat }}" {{ 'selected' if d.category == cat }}>{{ 'All categories' if cat == 'all' else cat }}</option>{% endfor %}</select></label>
+    <button class="btn btn-dark" type="submit">Apply filters</button>
+  </form>
+  <p class="filter-note">{{ d.frequency_label }} forecast · {{ d.horizon_text }}</p>
+</section>
 </div>
-{% if d.error %}<p class="notice">{{ d.error }}</p>
-{% elif d.not_enough_data %}
-<section class="card panel insufficient-data-panel"><p class="eyebrow">{{ d.frequency_label }} forecast</p><h2>Not enough data</h2><p>Available history: <strong>{{ d.n_periods }} {{ d.frequency }} periods</strong>. At least {{ d.required_periods }} are needed for the selected horizon.</p>{% if d.frequency == 'yearly' %}<p class="muted">The source CSV currently covers {{ d.history_year_range }}. More annual history is needed before producing a defensible yearly forecast.</p>{% else %}<p class="muted">Reduce the forecast horizon or add more historical sales records.</p>{% endif %}</section>
-{% else %}
+
 <section class="kpis kpis-3">
-  <article class="card kpi"><p class="kpi-label">Forecasted demand</p><p class="kpi-value">{{ "{:,.0f}".format(d.forecast_total) }}</p><p class="kpi-note">Units over {{ d.horizon_text }}</p></article>
-  <article class="card kpi"><p class="kpi-label">Model used</p><p class="kpi-value kpi-value-text">{{ d.model_used }}</p><p class="kpi-note">Selected model or fallback</p></article>
-  <article class="card kpi"><p class="kpi-label">History through</p><p class="kpi-value kpi-value-text">{{ d.data_through.strftime('%d %b %Y') }}</p><p class="kpi-note">{{ d.n_periods }} historical {{ d.frequency }} periods</p></article>
+  <article class="card kpi"><p class="kpi-label">Forecasted demand</p><p class="kpi-value">{{ "{:,.0f}".format(d.forecast_total) }}</p><p class="kpi-note">Units over the selected horizon</p></article>
+  <article class="card kpi"><p class="kpi-label">Model used</p><p class="kpi-value kpi-value-text">{{ d.model_used }}</p><p class="kpi-note">Selected from active models; fallback used when needed</p></article>
+  <article class="card kpi"><p class="kpi-label">Data through</p><p class="kpi-value kpi-value-text">{{ d.data_through.strftime('%d %b %Y') }}</p><p class="kpi-note">{{ d.n_periods }} historical {{ d.frequency }} periods</p></article>
 </section>
-{% if d.model_failures %}<p class="notice">{{ d.model_failures|length }} model attempt(s) were unavailable. The forecast uses {{ d.model_used }}.</p>{% endif %}
-<section class="card panel forecast-result-panel">
-  <div class="panel-head"><div><p class="eyebrow">Forecast results</p><h2>Demand trend</h2></div><span class="pill pill-neutral">{{ d.frequency_label }}</span></div>
-  <div class="forecast-bars" role="img" aria-label="Historical demand followed by forecast demand">{% for point in d.chart_points %}<div class="forecast-bar-column"><div class="forecast-bar-wrap"><div class="forecast-bar {{ 'is-forecast' if point.kind == 'forecast' }}" style="height: {{ point.height }}%" title="{{ point.label }} · {{ point.value }} units"></div></div><span>{{ point.label }}</span></div>{% endfor %}</div>
-  <div class="chart-legend"><span><i class="legend-swatch history"></i>Historical</span><span><i class="legend-swatch forecast"></i>Forecast</span></div>
-  <p class="chart-footnote" title="Product-level values are allocated using recent product sales shares; they are estimates, not independent product-specific model forecasts.">ⓘ Product estimates use each product’s recent share of historical units.</p>
+
+{% if d.model_failures %}<p class="notice">Some model attempts were unavailable for this frequency. HorizonLab used {{ d.model_used }} successfully. {{ d.model_failures|length }} model attempt(s) were skipped.</p>{% endif %}
+<section class="grid-main">
+  <article class="card panel">
+    <div class="panel-head"><div><p class="eyebrow">Forecast results</p><h2>Demand trend</h2><p class="muted">Historical observations followed by the selected forecast horizon.</p></div><span class="pill pill-neutral">{{ d.frequency_label }}</span></div>
+    {% set c = d.line_chart %}
+    <ul class="legend"><li><span class="dot dot-navy"></span>Historical demand</li><li><span class="dot dot-orange"></span>Forecast</li></ul>
+    <svg class="chart prediction-line-chart" viewBox="0 0 {{ c.width }} {{ c.height }}" role="img" aria-label="Historical demand and forecast line chart">
+      <text x="8" y="{{ c.top - 8 }}" class="ax-title">UNITS SOLD</text>
+      <rect x="{{ c.split_x }}" y="{{ c.top }}" width="{{ c.right - c.split_x }}" height="{{ c.bottom - c.top }}" class="fc-zone"/>
+      {% for t in c.ticks %}<line x1="{{ c.left }}" x2="{{ c.right }}" y1="{{ t.y }}" y2="{{ t.y }}" class="grid"/><text x="{{ c.left - 10 }}" y="{{ t.y + 4 }}" text-anchor="end" class="ax">{{ t.text }}</text>{% endfor %}
+      <line x1="{{ c.split_x }}" x2="{{ c.split_x }}" y1="{{ c.top }}" y2="{{ c.bottom }}" class="split"/>
+      <path d="{{ c.hist_path }}" class="line-hist"/><path d="{{ c.fc_path }}" class="line-fc"/>
+      {% for point in c.history_points %}<circle cx="{{ point.x }}" cy="{{ point.y }}" r="3.5" class="chart-point history-point"><title>{{ point.date }} · {{ point.value }}</title></circle>{% endfor %}
+      {% for point in c.forecast_points %}<circle cx="{{ point.x }}" cy="{{ point.y }}" r="3.5" class="chart-point forecast-point"><title>{{ point.date }} · {{ point.value }}</title></circle>{% endfor %}
+      {% for l in c.labels %}<text x="{{ l.x }}" y="{{ c.height - 25 }}" text-anchor="middle" class="ax">{{ l.text }}</text>{% endfor %}
+          <text x="{{ (c.left + c.right) / 2 }}" y="{{ c.height - 5 }}" text-anchor="middle" class="ax-title">{{ d.frequency_label.upper() }} PERIOD</text>
+    </svg>
+  </article>
+  <article class="card panel"><p class="eyebrow">Model information</p><h2>How to read this forecast</h2><ul class="insights">
+    <li><div><strong>{{ d.model_used }}</strong><small>The model is applied to the total sales series at the selected frequency.</small></div></li>
+    <li><div><strong>Period aggregation</strong><small>Sales rows are summed into {{ d.frequency }} periods before forecasting.</small></div></li>
+    <li><div><strong>Product allocation</strong><small>Product estimates are allocated using each product’s recent share of historical units sold.</small></div></li>
+    <li><div><strong>Estimate, not a guarantee</strong><small>Forecast output is based on historical records and is not a live stock or supplier recommendation.</small></div></li>
+  </ul></article>
 </section>
-<section class="card panel table-card"><div class="panel-head"><div><p class="eyebrow">Time-series output</p><h2>Forecast by {{ d.frequency }}</h2></div></div><div class="table-wrap"><table class="table"><thead><tr><th>Forecast period</th><th>Estimated demand</th></tr></thead><tbody>{% for r in d.forecast_rows %}<tr><td>{{ r.date }}</td><td><strong>{{ "{:,.1f}".format(r.units) }} units</strong></td></tr>{% endfor %}</tbody></table></div></section>
-<section class="card panel table-card"><div class="panel-head"><div><p class="eyebrow">Product allocation</p><h2>Estimated demand by product</h2></div></div><div class="table-wrap"><table class="table"><thead><tr><th>Product</th><th>Category</th><th>Estimated units</th></tr></thead><tbody>{% for r in d.product_rows %}<tr><td><strong>{{ r.name }}</strong></td><td>{{ r.category }}</td><td>{{ "{:,.1f}".format(r.units) }}</td></tr>{% else %}<tr><td class="empty" colspan="3">No products match this category.</td></tr>{% endfor %}</tbody></table></div></section>
+
+<section class="card panel table-card">
+  <div class="panel-head"><div><p class="eyebrow">Time-series output</p><h2>Forecast by {{ d.frequency }}</h2><p class="muted">Predicted aggregate units for each future period.</p></div></div>
+  <div class="table-wrap"><table class="table"><thead><tr><th>Forecast period</th><th>Estimated demand</th></tr></thead><tbody>{% for r in d.forecast_rows %}<tr><td>{{ r.date }}</td><td><strong>{{ "{:,.1f}".format(r.units) }} units</strong></td></tr>{% endfor %}</tbody></table></div>
+</section>
+<section class="card panel table-card">
+  <div class="panel-head"><div><p class="eyebrow">Product allocation</p><h2>Forecast by product</h2><p class="muted">Estimated contribution to the selected total forecast.</p></div></div>
+  <div class="table-wrap"><table class="table"><thead><tr><th>Product</th><th>Category</th><th>Estimated units</th></tr></thead><tbody>{% for r in d.product_rows %}<tr><td><strong>{{ r.name }}</strong></td><td>{{ r.category }}</td><td>{{ "{:,.1f}".format(r.units) }}</td></tr>{% else %}<tr><td class="empty" colspan="3">No products match this category.</td></tr>{% endfor %}</tbody></table></div>
+</section>
 {% endif %}
 {% endblock %}

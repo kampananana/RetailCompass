@@ -5,4 +5,5 @@ __pycache__/
 notebooks/.ipynb_checkpoints/
 notebooks/outputs/
 data/auth.json
-data/.secret_keydata/users.csv
+data/.secret_keydata/
+data/users.csv
