@@ -1,0 +1,2 @@
+username,name,email,role,password_hash,status,created_at
+admin,Maria Santos,,Administrator,scrypt:32768:8:1$wqRdplrz2TRbvMqH$ad8ceef325d1f86ab3fd84435f24a639fc6e3fcbe502ce1fa50771f29df621841419c0f6f2b5f744ffdcc2c46316cedb73208bc414d1934cdffdb0119554afb7,Active,System default
