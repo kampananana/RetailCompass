@@ -23,8 +23,6 @@ from data_layer import load_sales
 import workspace
 from lab.forecasting import auto_select_prior_only, prepare_series, run_backtest
 
-
-
 ROOT = Path(__file__).resolve().parent
 DEFAULT_DATA = ROOT / "data" / "retail-daily-sales.csv"
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024
